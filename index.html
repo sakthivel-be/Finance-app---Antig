@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Lattice — Your AI Finance Coach</title>
+<meta name="description" content="Lattice — premium AI-powered personal finance app."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  /* Spacing */
+  --sp-page: 24px;
+  --sp-card: 16px;
+  --sp-icon-text: 12px;
+  --sp-title-sub: 8px;
+  --sp-between-cards: 16px;
+  --sp-section: 24px;
+  --sp-bottom-safe: 20px;
+
+  /* Radii */
+  --r-card: 20px;
+  --r-input: 14px;
+  --r-icon: 12px;
+  --r-chip: 50px;
+
+  /* Fixed palette */
+  --accent: #4F8CFF;
+  --accent-dim: rgba(79,140,255,0.15);
+  --accent-border: rgba(79,140,255,0.30);
+  --accent-glow: rgba(79,140,255,0.25);
+  --success: #22C55E;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --purple: #A78BFA;
+  --teal: #2DD4BF;
+
+  /* Typography */
+  --fs-h1: 28px;
+  --fs-h2: 22px;
+  --fs-section: 18px;
+  --fs-body: 14px;
+  --fs-cap: 12px;
+  --fs-micro: 11px;
+}
+
+/* DARK THEME (default) */
+[data-theme="dark"] {
+  --bg:           #0B0D12;
+  --bg2:          #0E1017;
+  --card:         #131720;
+  --card2:        #1A2030;
+  --card3:        #1E2538;
+  --text-pri:     #F5F7FA;
+  --text-sec:     #9CA3AF;
+  --border:       rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.14);
+  --nav-bg:       #131720;
+  --input-bg:     #0E1118;
+  --shadow:       0 8px 32px rgba(0,0,0,0.45);
+  --btn-ghost-bg: rgba(255,255,255,0.06);
+  --icon-overlay: rgba(255,255,255,0.08);
+}
+
+/* LIGHT THEME */
+[data-theme="light"] {
+  --bg:           #F5F7FB;
+  --bg2:          #EBEEF5;
+  --card:         #FFFFFF;
+  --card2:        #F0F3FA;
+  --card3:        #E8EDF8;
+  --text-pri:     #111827;
+  --text-sec:     #6B7280;
+  --border:       #E6EAF2;
+  --border-strong:#D0D7E8;
+  --nav-bg:       #FFFFFF;
+  --input-bg:     #F5F7FB;
+  --shadow:       0 4px 20px rgba(0,0,0,0.08);
+  --btn-ghost-bg: rgba(0,0,0,0.04);
+  --icon-overlay: rgba(0,0,0,0.06);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height:100%; background:#000;
+  display:flex; justify-content:center; align-items:center;
+  font-family:'Inter',sans-serif;
+  overflow:hidden;
+}
+
+#app-wrapper {
+  width:390px; height:844px;
+  background:var(--bg);
+  position:relative; overflow:hidden;
+  border-radius:44px;
+  box-shadow:0 0 0 12px #111, 0 32px 80px rgba(0,0,0,0.8), 0 0 120px rgba(79,140,255,0.08);
+  transition: background 0.25s;
+}
+
+/* ═══════════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════════ */
+.screen {
+  display:none; width:100%; height:100%;
+  position:absolute; top:0; left:0;
+  background:var(--bg);
+  flex-direction:column;
+  overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  transition:background 0.25s;
+}
+.screen.active { display:flex; }
+.screen::-webkit-scrollbar { display:none; }
+
+.scroll-content { flex:1; overflow-y:auto; overflow-x:hidden; }
+.scroll-content::-webkit-scrollbar { display:none; }
+
+/* ═══════════════════════════════════════════════
+   SCREEN ANIMATION
+═══════════════════════════════════════════════ */
+.screen {
+  animation: none;
+}
+.screen.animate-in {
+  animation: slideIn 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes slideIn {
+  from { opacity:0; transform:translateX(18px); }
+  to   { opacity:1; transform:translateX(0);    }
+}
+
+/* ═══════════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════════ */
+.top-bar {
+  display:flex; align-items:center;
+  padding:52px var(--sp-page) 16px;
+  gap:var(--sp-icon-text);
+  flex-shrink:0;
+  background:var(--bg);
+  transition:background 0.25s;
+}
+.top-bar.no-safe { padding-top:24px; }
+
+.back-btn {
+  width:36px; height:36px; border-radius:12px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+  color:var(--text-pri);
+  transition:background 0.15s, border 0.15s;
+}
+.back-btn:active { background:var(--card2); }
+
+.top-bar-title {
+  font-size:var(--fs-section); font-weight:600; color:var(--text-pri);
+  flex:1; min-width:0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+.top-bar-actions {
+  display:flex; align-items:center; gap:8px; margin-left:auto; flex-shrink:0;
+}
+
+/* Action icon buttons */
+.hdr-btn {
+  display:flex; align-items:center; justify-content:center;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--card); cursor:pointer;
+  color:var(--text-sec);
+  transition:background 0.15s, color 0.15s;
+  flex-shrink:0;
+  position:relative;
+}
+.hdr-btn:active { background:var(--card2); }
+.hdr-btn.sz-40 { width:40px; height:40px; }
+.hdr-btn.sz-44 { width:44px; height:44px; }
+.hdr-btn .notif-badge {
+  position:absolute; top:8px; right:8px;
+  width:8px; height:8px; border-radius:50%;
+  background:var(--danger);
+  border:2px solid var(--bg);
+}
+
+/* ═══════════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════════ */
+.bottom-nav {
+  display:flex; align-items:center; justify-content:space-around;
+  background:var(--nav-bg);
+  border-top:1px solid var(--border);
+  padding:10px 0 28px;
+  flex-shrink:0; z-index:100;
+  transition:background 0.25s, border-color 0.25s;
+}
+
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  cursor:pointer; padding:4px 10px;
+  transition:transform 0.15s;
+  min-width:0;
+}
+.nav-item:active { transform:scale(0.9); }
+.nav-icon { color:var(--text-sec); transition:color 0.2s; }
+.nav-label { font-size:10px; font-weight:500; color:var(--text-sec); transition:color 0.2s; white-space:nowrap; }
+.nav-item.active .nav-icon  { color:var(--accent); }
+.nav-item.active .nav-label { color:var(--accent); }
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn-primary {
+  width:100%; padding:16px;
+  background:var(--accent); color:#fff;
+  font-size:15px; font-weight:600;
+  border:none; border-radius:var(--r-input);
+  cursor:pointer; font-family:'Inter',sans-serif;
+  transition:opacity 0.15s, transform 0.15s;
+  letter-spacing:0.01em;
+}
+.btn-primary:active { transform:scale(0.97); opacity:0.9; }
+
+.btn-ghost {
+  width:100%; padding:15px;
+  background:var(--btn-ghost-bg); color:var(--text-pri);
+  font-size:15px; font-weight:500;
+  border:1px solid var(--border); border-radius:var(--r-input);
+  cursor:pointer; font-family:'Inter',sans-serif;
+  transition:background 0.15s;
+}
+.btn-ghost:active { background:var(--card2); }
+
+.btn-link {
+  background:none; border:none; cursor:pointer;
+  font-size:var(--fs-body); color:var(--accent); font-weight:500;
+  font-family:'Inter',sans-serif;
+  padding:0; text-align:center;
+}
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-card); padding:var(--sp-card);
+  transition:background 0.25s, border-color 0.25s;
+}
+.card-accent {
+  background:linear-gradient(135deg,#1a2340 0%,#131a2e 100%);
+  border:1px solid rgba(79,140,255,0.2);
+  border-radius:var(--r-card); padding:var(--sp-card);
+}
+[data-theme="light"] .card-accent {
+  background:linear-gradient(135deg,#EBF2FF 0%,#F0F6FF 100%);
+  border:1px solid rgba(79,140,255,0.25);
+}
+
+/* ═══════════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════════ */
+.input-group { display:flex; flex-direction:column; gap:var(--sp-title-sub); }
+.input-label { font-size:var(--fs-cap); font-weight:500; color:var(--text-sec); }
+.input-wrap {
+  display:flex; align-items:center; gap:10px;
+  background:var(--input-bg);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-input); padding:0 14px;
+  transition:border 0.2s, box-shadow 0.2s, background 0.25s;
+}
+.input-wrap:focus-within {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-dim);
+}
+.input-wrap input {
+  flex:1; background:transparent; border:none; outline:none;
+  font-size:15px; font-weight:500; color:var(--text-pri);
+  font-family:'Inter',sans-serif; padding:14px 0;
+}
+.input-wrap input::placeholder { color:var(--text-sec); font-weight:400; }
+.input-icon { color:var(--text-sec); flex-shrink:0; }
+
+/* ═══════════════════════════════════════════════
+   OPTION CARDS
+═══════════════════════════════════════════════ */
+.option-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.option-card {
+  background:var(--card); border:1.5px solid var(--border);
+  border-radius:16px; padding:16px;
+  cursor:pointer; transition:all 0.2s;
+  display:flex; flex-direction:column; gap:var(--sp-title-sub);
+}
+.option-card:active { transform:scale(0.97); }
+.option-card.selected { border-color:var(--accent); background:var(--accent-dim); }
+.option-icon { color:var(--text-sec); transition:color 0.2s; }
+.option-card.selected .option-icon { color:var(--accent); }
+.option-title { font-size:var(--fs-body); font-weight:600; color:var(--text-pri); line-height:1.3; }
+.option-sub   { font-size:var(--fs-cap); color:var(--text-sec); line-height:1.4; }
+
+/* Row-style option */
+.option-row {
+  background:var(--card); border:1.5px solid var(--border);
+  border-radius:16px; padding:16px;
+  cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; gap:var(--sp-icon-text);
+}
+.option-row:active { transform:scale(0.985); }
+.option-row.selected { border-color:var(--accent); background:var(--accent-dim); }
+.option-row-icon {
+  width:40px; height:40px; border-radius:var(--r-icon);
+  background:var(--icon-overlay); display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; color:var(--text-sec); transition:background 0.2s, color 0.2s;
+}
+.option-row.selected .option-row-icon { background:var(--accent-dim); color:var(--accent); }
+.option-row-info { flex:1; min-width:0; }
+.option-row-title { font-size:var(--fs-body); font-weight:600; color:var(--text-pri); margin-bottom:2px; }
+.option-row-sub   { font-size:var(--fs-cap); color:var(--text-sec); }
+
+/* ═══════════════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════════════ */
+.chip-row { display:flex; flex-wrap:wrap; gap:10px; }
+.chip {
+  padding:9px 18px; border-radius:var(--r-chip);
+  border:1.5px solid var(--border);
+  font-size:var(--fs-cap); font-weight:500; color:var(--text-sec);
+  cursor:pointer; transition:all 0.2s;
+  background:var(--card); white-space:nowrap; min-height:36px;
+  display:flex; align-items:center;
+}
+.chip.selected { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+
+/* ═══════════════════════════════════════════════
+   PROGRESS / ONBOARDING
+═══════════════════════════════════════════════ */
+.progress-wrap { padding:0 var(--sp-page) 4px; }
+.progress-step { font-size:var(--fs-micro); color:var(--text-sec); margin-bottom:6px; }
+.progress-bg { height:3px; background:var(--border); border-radius:10px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--accent); border-radius:10px; transition:width 0.4s ease; }
+
+.onboard-body { padding:8px var(--sp-page) 0; flex:1; }
+.onboard-q    { font-size:var(--fs-h2); font-weight:700; color:var(--text-pri); line-height:1.3; margin-bottom:var(--sp-title-sub); }
+.onboard-sub  { font-size:var(--fs-body); color:var(--text-sec); line-height:1.5; margin-bottom:24px; }
+.onboard-footer { padding:16px var(--sp-page) 32px; }
+
+/* ═══════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════ */
+.badge { padding:3px 10px; border-radius:50px; font-size:var(--fs-micro); font-weight:600; white-space:nowrap; }
+.badge-blue   { background:var(--accent-dim);               color:var(--accent);  }
+.badge-green  { background:rgba(34,197,94,0.14);            color:var(--success); }
+.badge-red    { background:rgba(239,68,68,0.14);            color:var(--danger);  }
+.badge-purple { background:rgba(167,139,250,0.14);          color:var(--purple);  }
+.badge-orange { background:rgba(245,158,11,0.14);           color:var(--warning); }
+
+/* ═══════════════════════════════════════════════
+   ICON CONTAINERS
+═══════════════════════════════════════════════ */
+.ic {
+  width:40px; height:40px; border-radius:var(--r-icon);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.ic-lg { width:48px; height:48px; border-radius:14px; }
+.ic-sm { width:32px; height:32px; border-radius:10px; }
+.ic-blue   { background:rgba(79,140,255,0.14);  color:#4F8CFF;  }
+.ic-red    { background:rgba(239,68,68,0.14);   color:#EF4444;  }
+.ic-green  { background:rgba(34,197,94,0.14);   color:#22C55E;  }
+.ic-purple { background:rgba(167,139,250,0.14); color:#A78BFA;  }
+.ic-teal   { background:rgba(45,212,191,0.14);  color:#2DD4BF;  }
+.ic-orange { background:rgba(245,158,11,0.14);  color:#F59E0B;  }
+.ic-ai {
+  background:linear-gradient(135deg,#4F8CFF,#A78BFA);
+  color:#fff;
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION
+═══════════════════════════════════════════════ */
+.section { padding:var(--sp-section) var(--sp-page) 0; }
+.section-row {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px;
+}
+.section-title { font-size:var(--fs-section); font-weight:600; color:var(--text-pri); }
+.see-all { font-size:var(--fs-cap); color:var(--accent); font-weight:600; cursor:pointer; white-space:nowrap; }
+
+/* ═══════════════════════════════════════════════
+   AVATAR
+═══════════════════════════════════════════════ */
+.avatar {
+  width:40px; height:40px; border-radius:14px;
+  background:linear-gradient(135deg,#4F8CFF,#A78BFA);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:#fff; flex-shrink:0; cursor:pointer;
+}
+.avatar-lg {
+  width:80px; height:80px; border-radius:24px;
+  background:linear-gradient(135deg,#4F8CFF,#A78BFA);
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; font-weight:700; color:#fff;
+  box-shadow:0 0 30px rgba(79,140,255,0.3);
+}
+
+/* ═══════════════════════════════════════════════
+   LIST ITEMS
+═══════════════════════════════════════════════ */
+.list-item {
+  display:flex; align-items:center; gap:var(--sp-icon-text);
+  padding:14px; background:var(--card); border-radius:16px;
+  margin-bottom:10px; cursor:pointer;
+  transition:background 0.15s;
+  border:1px solid var(--border);
+}
+.list-item:active { background:var(--card2); }
+.list-item-info { flex:1; min-width:0; }
+.list-item-title { font-size:var(--fs-body); font-weight:600; color:var(--text-pri); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.list-item-sub   { font-size:var(--fs-cap); color:var(--text-sec); }
+.list-item-right { text-align:right; flex-shrink:0; min-width:80px; }
+.list-right-main { font-size:15px; font-weight:700; color:var(--text-pri); }
+.list-right-sub  { font-size:var(--fs-micro); margin-top:2px; }
+
+/* ═══════════════════════════════════════════════
+   MENU ITEM (settings/profile)
+═══════════════════════════════════════════════ */
+.menu-item {
+  display:flex; align-items:center; gap:14px; padding:16px 0;
+  border-bottom:1px solid var(--border); cursor:pointer;
+  transition:opacity 0.15s;
+}
+.menu-item:active { opacity:0.65; }
+.menu-item-icon {
+  width:36px; height:36px; border-radius:10px;
+  background:var(--card2); display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.menu-item-body { flex:1; min-width:0; }
+.menu-item-text { font-size:var(--fs-body); font-weight:500; color:var(--text-pri); }
+.menu-item-sub  { font-size:var(--fs-cap); color:var(--text-sec); margin-top:1px; }
+.menu-item-end  { color:var(--text-sec); flex-shrink:0; }
+
+/* ═══════════════════════════════════════════════
+   TOGGLE
+═══════════════════════════════════════════════ */
+.toggle {
+  width:44px; height:24px; background:var(--border-strong);
+  border-radius:50px; position:relative; cursor:pointer; flex-shrink:0;
+  transition:background 0.2s;
+}
+.toggle.on { background:var(--accent); }
+.toggle::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:18px; height:18px; border-radius:50%; background:#fff;
+  transition:left 0.2s;
+}
+.toggle.on::after { left:23px; }
+
+/* ═══════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════ */
+.settings-group { padding:0 var(--sp-page); margin-bottom:var(--sp-section); }
+.settings-group-title {
+  font-size:var(--fs-micro); font-weight:600; color:var(--text-sec);
+  text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px;
+}
+.settings-item {
+  display:flex; align-items:center; gap:14px;
+  padding:14px var(--sp-card); background:var(--card);
+  border-radius:14px; margin-bottom:6px; cursor:pointer;
+  transition:background 0.15s; border:1px solid var(--border);
+}
+.settings-item:active { background:var(--card2); }
+.settings-icon { color:var(--text-sec); flex-shrink:0; }
+.settings-label { flex:1; font-size:var(--fs-body); color:var(--text-pri); }
+.settings-val { font-size:13px; color:var(--text-sec); }
+
+/* ═══════════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════════ */
+.divider { height:1px; background:var(--border); margin:16px 0; }
+
+/* ═══════════════════════════════════════════════
+   BUDGET PROGRESS
+═══════════════════════════════════════════════ */
+.budget-bar-bg { height:4px; background:var(--border); border-radius:10px; overflow:hidden; }
+.budget-bar-fill { height:100%; border-radius:10px; }
+
+/* ═══════════════════════════════════════════════
+   REEL CARD
+═══════════════════════════════════════════════ */
+.reel-card {
+  border-radius:18px; overflow:hidden;
+  background:var(--card); border:1px solid var(--border);
+  margin-bottom:var(--sp-between-cards); cursor:pointer;
+  transition:background 0.25s;
+}
+.reel-thumb {
+  height:180px; display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+.reel-play {
+  width:52px; height:52px; border-radius:50%;
+  background:rgba(255,255,255,0.18); backdrop-filter:blur(10px);
+  border:2px solid rgba(255,255,255,0.32);
+  display:flex; align-items:center; justify-content:center; color:#fff;
+}
+.reel-card-info { padding:14px; }
+.reel-category  { font-size:var(--fs-micro); color:var(--accent); font-weight:600; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
+.reel-title     { font-size:15px; font-weight:600; color:var(--text-pri); line-height:1.4; margin-bottom:8px; }
+.reel-meta      { display:flex; align-items:center; gap:10px; font-size:var(--fs-cap); color:var(--text-sec); }
+.reel-meta-item { display:flex; align-items:center; gap:4px; }
+.reel-save-btn  { margin-left:auto; color:var(--text-sec); cursor:pointer; transition:color 0.15s; }
+.reel-save-btn:hover { color:var(--accent); }
+
+/* ═══════════════════════════════════════════════
+   PODCAST CARD
+═══════════════════════════════════════════════ */
+.podcast-card {
+  display:flex; gap:14px; padding:14px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; margin-bottom:10px; cursor:pointer;
+  transition:background 0.25s;
+}
+.podcast-thumb {
+  width:64px; height:64px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.podcast-body { flex:1; min-width:0; }
+.podcast-title { font-size:var(--fs-body); font-weight:600; color:var(--text-pri); margin-bottom:4px; line-height:1.3; }
+.podcast-host  { font-size:var(--fs-cap); color:var(--text-sec); margin-bottom:8px; }
+.podcast-footer { display:flex; align-items:center; gap:8px; }
+.podcast-save  { margin-left:auto; color:var(--text-sec); cursor:pointer; }
+
+/* ═══════════════════════════════════════════════
+   AI CARD
+═══════════════════════════════════════════════ */
+.ai-card {
+  background:var(--card-accent, linear-gradient(135deg,#1a2340,#131a2e));
+  border:1px solid rgba(79,140,255,0.2);
+  border-radius:var(--r-card); padding:20px;
+}
+.ai-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.ai-name { font-size:13px; font-weight:600; color:var(--accent); }
+.ai-role { font-size:var(--fs-micro); color:var(--text-sec); }
+.ai-msg  { font-size:var(--fs-body); color:var(--text-pri); line-height:1.7; }
+.ai-highlights { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.ai-hi {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:12px; background:rgba(255,255,255,0.04);
+  border-radius:12px;
+}
+[data-theme="light"] .ai-hi { background:rgba(0,0,0,0.04); }
+.ai-hi-text { font-size:13px; color:var(--text-pri); line-height:1.5; }
+.ai-hi-text b { color:var(--accent); font-weight:600; }
+
+/* INSIGHT CARD (AI coach list) */
+.insight-card {
+  padding:var(--sp-card); background:var(--card); border:1px solid var(--border);
+  border-radius:16px; margin-bottom:10px; cursor:pointer;
+  transition:background 0.15s;
+}
+.insight-card:active { background:var(--card2); }
+.insight-tag  { font-size:var(--fs-micro); font-weight:600; color:var(--accent); margin-bottom:var(--sp-title-sub); letter-spacing:0.4px; }
+.insight-text { font-size:var(--fs-body); font-weight:500; color:var(--text-pri); line-height:1.5; }
+.insight-meta { font-size:var(--fs-cap); color:var(--text-sec); margin-top:6px; }
+
+/* ═══════════════════════════════════════════════
+   CHAT
+═══════════════════════════════════════════════ */
+.chat-area {
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  padding:16px var(--sp-page); display:flex; flex-direction:column; gap:16px;
+}
+.chat-area::-webkit-scrollbar { display:none; }
+
+.bubble { max-width:80%; }
+.bubble.user { align-self:flex-end; }
+.bubble.ai   { align-self:flex-start; display:flex; gap:8px; align-items:flex-end; }
+.bubble-av {
+  width:28px; height:28px; border-radius:10px;
+  background:linear-gradient(135deg,#4F8CFF,#A78BFA);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.bubble-body {}
+.bubble-text {
+  padding:12px 14px; border-radius:16px;
+  font-size:var(--fs-body); line-height:1.65;
+}
+.bubble.user .bubble-text {
+  background:var(--accent); color:#fff;
+  border-bottom-right-radius:4px;
+}
+.bubble.ai .bubble-text {
+  background:var(--card); color:var(--text-pri);
+  border:1px solid var(--border);
+  border-bottom-left-radius:4px;
+}
+.bubble-time { font-size:10px; color:var(--text-sec); margin-top:4px; }
+.bubble.user .bubble-time { text-align:right; }
+
+.chat-bar {
+  padding:12px var(--sp-page);
+  background:var(--nav-bg); border-top:1px solid var(--border);
+  display:flex; align-items:center; gap:8px; flex-shrink:0;
+  padding-bottom:24px;
+  transition:background 0.25s;
+}
+.chat-input-wrap {
+  flex:1; display:flex; align-items:center; gap:6px;
+  background:var(--input-bg); border:1.5px solid var(--border);
+  border-radius:var(--r-input); padding:0 12px;
+  transition:border 0.2s;
+}
+.chat-input-wrap:focus-within { border-color:var(--accent); }
+.chat-inp {
+  flex:1; background:transparent; border:none; outline:none;
+  font-size:var(--fs-body); color:var(--text-pri);
+  font-family:'Inter',sans-serif; padding:12px 0;
+}
+.chat-inp::placeholder { color:var(--text-sec); }
+.chat-icon-btn { color:var(--text-sec); cursor:pointer; padding:0 2px; }
+.chat-send-btn {
+  width:38px; height:38px; border-radius:12px;
+  background:var(--accent); border:none;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:#fff; flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════════════
+   BALANCE CARD
+═══════════════════════════════════════════════ */
+.balance-card {
+  margin:20px var(--sp-page) 0;
+  background:linear-gradient(135deg,#1a2340 0%,#131a2e 100%);
+  border:1px solid rgba(79,140,255,0.18);
+  border-radius:var(--r-card); padding:22px;
+  position:relative; overflow:hidden;
+}
+[data-theme="light"] .balance-card {
+  background:linear-gradient(135deg,#EBF2FF 0%,#E8EDFF 100%);
+  border:1px solid rgba(79,140,255,0.25);
+}
+.balance-card::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:160px; height:160px; border-radius:50%;
+  background:radial-gradient(circle,rgba(79,140,255,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.balance-label { font-size:var(--fs-micro); color:var(--text-sec); margin-bottom:6px; font-weight:500; letter-spacing:0.6px; text-transform:uppercase; }
+.balance-amount { font-size:34px; font-weight:800; color:var(--text-pri); letter-spacing:-1px; margin-bottom:4px; line-height:1.1; }
+.balance-change { font-size:13px; color:var(--success); font-weight:500; }
+.balance-stats { display:flex; margin-top:20px; }
+.b-stat { flex:1; }
+.b-stat+.b-stat { border-left:1px solid var(--border); padding-left:16px; margin-left:16px; }
+.b-stat-label { font-size:var(--fs-micro); color:var(--text-sec); margin-bottom:4px; }
+.b-stat-val { font-size:16px; font-weight:700; }
+.b-stat-val.up   { color:var(--success); }
+.b-stat-val.down { color:var(--danger);  }
+.b-stat-val.acc  { color:var(--accent);  }
+
+/* ═══════════════════════════════════════════════
+   QUICK ACTIONS
+═══════════════════════════════════════════════ */
+.quick-actions { display:flex; gap:10px; padding:0 var(--sp-page); }
+.qa {
+  flex:1; background:var(--card); border:1px solid var(--border);
+  border-radius:16px; padding:14px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  cursor:pointer; transition:all 0.2s;
+}
+.qa:active { transform:scale(0.94); }
+.qa-label { font-size:11px; font-weight:500; color:var(--text-sec); text-align:center; line-height:1.2; }
+
+/* ═══════════════════════════════════════════════
+   INVEST CARD
+═══════════════════════════════════════════════ */
+.invest-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-card); padding:var(--sp-card);
+  margin-bottom:var(--sp-between-cards); cursor:pointer;
+  transition:background 0.15s;
+}
+.invest-card:active { background:var(--card2); }
+.invest-header { display:flex; align-items:center; gap:var(--sp-icon-text); margin-bottom:10px; }
+.invest-name-block { flex:1; min-width:0; }
+.invest-name { font-size:15px; font-weight:600; color:var(--text-pri); margin-bottom:2px; }
+.invest-type-label { font-size:var(--fs-cap); color:var(--text-sec); }
+.invest-returns { flex-shrink:0; text-align:right; }
+.invest-ret-val  { font-size:20px; font-weight:700; color:var(--success); line-height:1; }
+.invest-ret-label{ font-size:var(--fs-micro); color:var(--text-sec); margin-top:2px; }
+.invest-desc { font-size:13px; color:var(--text-sec); line-height:1.5; margin-bottom:12px; }
+.invest-meta-row { display:flex; gap:0; }
+.invest-meta-cell { flex:1; }
+.invest-meta-cell+.invest-meta-cell { border-left:1px solid var(--border); padding-left:12px; margin-left:12px; }
+.invest-meta-lbl { font-size:var(--fs-micro); color:var(--text-sec); margin-bottom:2px; }
+.invest-meta-val { font-size:13px; font-weight:600; color:var(--text-pri); }
+
+/* ═══════════════════════════════════════════════
+   ARTICLE CARD
+═══════════════════════════════════════════════ */
+.article-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; padding:var(--sp-card);
+  margin-bottom:10px; cursor:pointer;
+  transition:background 0.15s; display:flex; flex-direction:column; gap:var(--sp-title-sub);
+}
+.article-card:active { background:var(--card2); }
+.article-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.article-title { font-size:var(--fs-body); font-weight:600; color:var(--text-pri); line-height:1.4; flex:1; }
+.article-save { color:var(--text-sec); cursor:pointer; flex-shrink:0; transition:color 0.15s; }
+.article-save:hover { color:var(--accent); }
+.article-meta { display:flex; align-items:center; gap:10px; font-size:var(--fs-cap); color:var(--text-sec); }
+
+/* ═══════════════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════════════ */
+#s-splash {
+  justify-content:center; align-items:center;
+  background:var(--bg);
+}
+.splash-logo { display:flex; flex-direction:column; align-items:center; gap:16px; }
+.splash-icon {
+  width:88px; height:88px; border-radius:28px;
+  background:linear-gradient(135deg,#4F8CFF 0%,#7B5CFF 100%);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 60px rgba(79,140,255,0.4);
+}
+.splash-word { font-size:36px; font-weight:800; color:var(--text-pri); letter-spacing:-0.5px; }
+.splash-tag  { font-size:var(--fs-body); color:var(--text-sec); }
+.splash-dots { display:flex; gap:8px; margin-top:48px; }
+.sdot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:all 0.3s; }
+.sdot.active { background:var(--accent); width:24px; border-radius:4px; }
+
+/* ═══════════════════════════════════════════════
+   WELCOME SCREEN
+═══════════════════════════════════════════════ */
+#s-welcome { justify-content:space-between; padding-bottom:40px; }
+.welcome-hero { flex:1; display:flex; flex-direction:column; justify-content:center; padding:60px var(--sp-page) 0; }
+.welcome-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--accent-dim); border:1px solid var(--accent-border);
+  border-radius:50px; padding:6px 14px; margin-bottom:24px;
+  font-size:var(--fs-cap); font-weight:600; color:var(--accent); width:fit-content;
+}
+.welcome-h1 { font-size:30px; font-weight:800; color:var(--text-pri); line-height:1.2; letter-spacing:-0.5px; margin-bottom:var(--sp-icon-text); }
+.welcome-h1 span { color:var(--accent); }
+.welcome-sub { font-size:15px; color:var(--text-sec); line-height:1.6; margin-bottom:28px; }
+.welcome-feats { display:flex; flex-direction:column; gap:10px; }
+.welcome-feat {
+  display:flex; align-items:center; gap:var(--sp-icon-text);
+  padding:13px; background:var(--card); border:1px solid var(--border); border-radius:14px;
+}
+.welcome-feat-text { font-size:13px; font-weight:500; color:var(--text-pri); }
+.welcome-feat-sub  { font-size:var(--fs-micro); color:var(--text-sec); margin-top:1px; }
+.welcome-actions { padding:0 var(--sp-page); display:flex; flex-direction:column; gap:10px; }
+
+/* ═══════════════════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════════════════ */
+.profile-hdr { padding:52px var(--sp-page) 24px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.profile-name-text  { font-size:20px; font-weight:700; color:var(--text-pri); }
+.profile-email-text { font-size:13px; color:var(--text-sec); }
+.profile-type-chip {
+  padding:6px 16px; background:var(--accent-dim); border:1px solid var(--accent-border);
+  border-radius:50px; font-size:var(--fs-cap); font-weight:600; color:var(--accent);
+}
+.profile-stats {
+  display:flex; margin:0 var(--sp-page);
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--r-card); overflow:hidden;
+}
+.prof-stat { flex:1; padding:16px 12px; text-align:center; }
+.prof-stat+.prof-stat { border-left:1px solid var(--border); }
+.prof-stat-val   { font-size:18px; font-weight:700; color:var(--text-pri); }
+.prof-stat-label { font-size:var(--fs-micro); color:var(--text-sec); margin-top:3px; }
+.menu-section { padding:0 var(--sp-page); }
+.menu-section-title { font-size:var(--fs-micro); font-weight:600; color:var(--text-sec); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
+
+/* ═══════════════════════════════════════════════
+   RING CHART
+═══════════════════════════════════════════════ */
+.ring-wrap { display:flex; align-items:center; gap:20px; }
+.ring-legend { display:flex; flex-direction:column; gap:8px; flex:1; }
+.ring-legend-item { display:flex; align-items:center; gap:8px; }
+.ring-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.ring-legend-name { font-size:var(--fs-cap); color:var(--text-sec); flex:1; }
+.ring-legend-pct  { font-size:var(--fs-cap); font-weight:600; color:var(--text-pri); }
+
+/* ═══════════════════════════════════════════════
+   BAR CHART (category detail)
+═══════════════════════════════════════════════ */
+.bar-chart { height:120px; display:flex; align-items:flex-end; gap:8px; padding:0 var(--sp-page); margin-bottom:24px; }
+.bar-col-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.bar-col { width:100%; border-radius:6px 6px 0 0; min-height:4px; }
+.bar-col-label { font-size:10px; color:var(--text-sec); white-space:nowrap; }
+
+/* ═══════════════════════════════════════════════
+   TRANSACTION ROW
+═══════════════════════════════════════════════ */
+.txn-row {
+  display:flex; align-items:center; gap:var(--sp-icon-text);
+  padding:14px var(--sp-page); border-bottom:1px solid var(--border); cursor:pointer;
+}
+.txn-info { flex:1; min-width:0; }
+.txn-name { font-size:var(--fs-body); font-weight:500; color:var(--text-pri); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.txn-date { font-size:var(--fs-cap); color:var(--text-sec); margin-top:2px; }
+.txn-amount { font-size:15px; font-weight:700; margin-left:auto; white-space:nowrap; }
+
+/* ═══════════════════════════════════════════════
+   LOADING / TYPING
+═══════════════════════════════════════════════ */
+.typing-dots { display:flex; gap:4px; align-items:center; padding:4px 0; }
+.typing-dot {
+  width:6px; height:6px; border-radius:50%; background:var(--text-sec);
+  animation:tdot 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes tdot {
+  0%,80%,100% { transform:scale(0.7); opacity:0.5; }
+  40%         { transform:scale(1);   opacity:1;   }
+}
+
+/* ═══════════════════════════════════════════════
+   REEL DETAIL
+═══════════════════════════════════════════════ */
+#s-reel-detail { background:#000; }
+.reel-player-area {
+  flex:1; background:linear-gradient(170deg,#0a1628 0%,#0d1220 60%,#0a0d14 100%);
+  display:flex; align-items:center; justify-content:center; position:relative;
+  min-height:0;
+}
+.reel-overlay {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:20px;
+  background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,transparent 100%);
+}
+.reel-progress-bar { height:3px; background:rgba(255,255,255,0.24); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+.reel-progress-fill { height:100%; width:38%; background:var(--accent); border-radius:10px; }
+.reel-overlay-actions { display:flex; align-items:center; gap:12px; }
+.reel-overlay-info { flex:1; min-width:0; }
+.reel-overlay-title { font-size:16px; font-weight:700; color:#fff; margin-bottom:4px; line-height:1.3; }
+.reel-overlay-sub   { font-size:13px; color:rgba(255,255,255,0.7); }
+.reel-side-btns { display:flex; flex-direction:column; gap:14px; align-items:center; }
+.reel-side-btn { display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; cursor:pointer; }
+.reel-side-btn span { font-size:11px; }
+.reel-controls { background:#0d0d0d; padding:16px var(--sp-page); flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:24px; }
+.ctrl-btn { width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#fff; cursor:pointer; }
+.ctrl-btn.play { width:56px; height:56px; background:var(--accent); }
+
+/* ═══════════════════════════════════════════════
+   PODCAST DETAIL
+═══════════════════════════════════════════════ */
+.podcast-hero {
+  padding:24px var(--sp-page) 20px;
+  display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center;
+}
+.podcast-cover {
+  width:180px; height:180px; border-radius:24px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 12px 40px rgba(79,140,255,0.25);
+}
+.podcast-title-lg { font-size:var(--fs-h2); font-weight:700; color:var(--text-pri); line-height:1.3; }
+.podcast-host-lg  { font-size:var(--fs-body); color:var(--text-sec); }
+.podcast-progress { height:4px; background:var(--border); border-radius:10px; margin:0 var(--sp-page); overflow:hidden; }
+.podcast-progress-fill { width:38%; height:100%; background:var(--accent); border-radius:10px; }
+.podcast-time-row { display:flex; justify-content:space-between; padding:6px var(--sp-page); }
+.podcast-time-lbl { font-size:var(--fs-cap); color:var(--text-sec); }
+.podcast-controls { padding:16px var(--sp-page) 24px; display:flex; align-items:center; justify-content:center; gap:24px; }
+.pod-btn { width:48px; height:48px; border-radius:50%; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text-sec); cursor:pointer; }
+.pod-btn.play { width:60px; height:60px; background:var(--accent); border-color:var(--accent); color:#fff; }
+
+/* ═══════════════════════════════════════════════
+   ARTICLE DETAIL
+═══════════════════════════════════════════════ */
+.article-hero-banner {
+  height:200px; border-radius:0 0 28px 28px; overflow:hidden;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.article-body { padding:0 var(--sp-page) var(--sp-section); }
+.article-category-tag { font-size:var(--fs-micro); color:var(--accent); font-weight:600; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:var(--sp-title-sub); }
+.article-title-lg { font-size:var(--fs-h2); font-weight:700; color:var(--text-pri); line-height:1.3; margin-bottom:var(--sp-icon-text); }
+.article-meta-row { display:flex; align-items:center; gap:12px; font-size:var(--fs-cap); color:var(--text-sec); margin-bottom:20px; }
+.article-meta-item { display:flex; align-items:center; gap:4px; }
+.article-actions { display:flex; gap:8px; margin-bottom:20px; }
+.article-action-btn {
+  height:36px; padding:0 14px; border-radius:10px;
+  border:1px solid var(--border); background:var(--card);
+  display:flex; align-items:center; gap:6px;
+  font-size:13px; font-weight:500; color:var(--text-sec); cursor:pointer;
+}
+.article-section-title { font-size:var(--fs-section); font-weight:600; color:var(--text-pri); margin-bottom:10px; margin-top:20px; }
+.article-p { font-size:var(--fs-body); color:var(--text-sec); line-height:1.75; margin-bottom:14px; }
+.article-bullet { display:flex; gap:10px; margin-bottom:10px; }
+.article-bullet-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; margin-top:7px; }
+.article-bullet-text { font-size:var(--fs-body); color:var(--text-sec); line-height:1.6; flex:1; }
+.article-key-card {
+  background:var(--accent-dim); border:1px solid var(--accent-border);
+  border-radius:16px; padding:var(--sp-card); margin:20px 0;
+}
+.article-key-title { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:10px; }
+.article-key-item { font-size:13px; color:var(--text-pri); line-height:1.55; margin-bottom:6px; display:flex; gap:8px; }
+.related-card {
+  display:flex; align-items:center; gap:var(--sp-icon-text);
+  padding:14px; background:var(--card); border:1px solid var(--border);
+  border-radius:14px; margin-bottom:10px; cursor:pointer;
+}
+.related-title { font-size:13px; font-weight:600; color:var(--text-pri); line-height:1.3; flex:1; }
+.related-meta  { font-size:var(--fs-cap); color:var(--text-sec); margin-top:3px; }
+
+/* ═══════════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════════ */
+#s-login { justify-content:space-between; padding-bottom:40px; background:var(--bg); }
+.login-top { padding:64px var(--sp-page) 0; }
+.login-brand { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
+.login-brand-icon {
+  width:44px; height:44px; border-radius:14px;
+  background:linear-gradient(135deg,#4F8CFF,#7B5CFF);
+  display:flex; align-items:center; justify-content:center;
+}
+.login-brand-name { font-size:24px; font-weight:800; color:var(--text-pri); }
+.login-h { font-size:26px; font-weight:700; color:var(--text-pri); margin-bottom:var(--sp-title-sub); }
+.login-sub { font-size:var(--fs-body); color:var(--text-sec); line-height:1.5; margin-bottom:28px; }
+.login-footer { padding:0 var(--sp-page); display:flex; flex-direction:column; gap:10px; }
+
+/* ═══════════════════════════════════════════════
+   COACH HOME — "Start Chat" big button
+═══════════════════════════════════════════════ */
+.coach-hero {
+  margin:0 var(--sp-page);
+  background:linear-gradient(135deg,#1a2340 0%,#1a1330 100%);
+  border:1px solid rgba(79,140,255,0.2);
+  border-radius:var(--r-card); padding:20px;
+  display:flex; gap:16px; align-items:flex-start;
+}
+[data-theme="light"] .coach-hero {
+  background:linear-gradient(135deg,#EBF2FF 0%,#F0EAFF 100%);
+  border:1px solid rgba(79,140,255,0.25);
+}
+.coach-ai-av {
+  width:52px; height:52px; border-radius:16px;
+  background:linear-gradient(135deg,#4F8CFF,#A78BFA);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  box-shadow:0 0 20px rgba(79,140,255,0.3);
+}
+.coach-title { font-size:16px; font-weight:700; color:var(--text-pri); margin-bottom:4px; }
+.coach-sub   { font-size:13px; color:var(--text-sec); line-height:1.5; }
+.suggested-q {
+  padding:12px 14px; background:var(--card); border:1px solid var(--border);
+  border-radius:12px; font-size:13px; color:var(--text-pri); cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  transition:background 0.15s;
+}
+.suggested-q:active { background:var(--card2); }
+
+/* ═══════════════════════════════════════════════
+   HIERARCHY — FEATURED SECTIONS
+═══════════════════════════════════════════════ */
+.featured-section-label {
+  font-size:var(--fs-micro); font-weight:700; color:var(--accent);
+  text-transform:uppercase; letter-spacing:0.8px;
+  margin-bottom:6px; display:flex; align-items:center; gap:6px;
+}
+.featured-section-label::before {
+  content:''; display:inline-block; width:16px; height:2px;
+  background:var(--accent); border-radius:2px;
+}
+
+/* ═══════════════════════════════════════════════
+   MISC HELPERS
+═══════════════════════════════════════════════ */
+.pb-nav { height:100px; flex-shrink:0; }
+
+</style>
+</head>
+<body>
+<div id="app-wrapper">
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 0. SPLASH                                    -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen active" id="s-splash">
+  <div class="splash-logo">
+    <div class="splash-icon">
+      <i data-lucide="trending-up" style="color:#fff;width:44px;height:44px;stroke-width:2"></i>
+    </div>
+    <div class="splash-word">Lattice</div>
+    <div class="splash-tag">Your AI Finance Coach</div>
+    <div class="splash-dots">
+      <div class="sdot active"></div>
+      <div class="sdot"></div>
+      <div class="sdot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 1. WELCOME                                   -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-welcome">
+  <div class="welcome-hero">
+    <div class="welcome-badge">
+      <i data-lucide="sparkles" style="width:14px;height:14px"></i>
+      AI-Powered Finance
+    </div>
+    <h1 class="welcome-h1">Take control of your <span>money</span> with AI</h1>
+    <p class="welcome-sub">Track expenses, get smart insights, and grow your wealth — all in one place.</p>
+    <div class="welcome-feats">
+      <div class="welcome-feat">
+        <div class="ic ic-blue"><i data-lucide="piggy-bank" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div>
+          <div class="welcome-feat-text">Smart Savings Plan</div>
+          <div class="welcome-feat-sub">Personalized to your income &amp; goals</div>
+        </div>
+      </div>
+      <div class="welcome-feat">
+        <div class="ic ic-purple"><i data-lucide="trending-up" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div>
+          <div class="welcome-feat-text">Investment Suggestions</div>
+          <div class="welcome-feat-sub">SIPs, FDs, stocks tailored for you</div>
+        </div>
+      </div>
+      <div class="welcome-feat">
+        <div class="ic ic-teal"><i data-lucide="play-circle" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div>
+          <div class="welcome-feat-text">Finance Reels &amp; Podcasts</div>
+          <div class="welcome-feat-sub">Learn money skills in minutes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="welcome-actions">
+    <button class="btn-primary" id="welcome-get-started" onclick="goTo('s-login')">Get Started</button>
+    <button class="btn-ghost" onclick="goTo('s-dashboard')">I already have an account</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 1b. LOGIN                                    -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-login">
+  <div class="login-top">
+    <div class="login-brand">
+      <div class="login-brand-icon">
+        <i data-lucide="trending-up" style="color:#fff;width:22px;height:22px;stroke-width:2"></i>
+      </div>
+      <div class="login-brand-name">Lattice</div>
+    </div>
+    <div class="login-h">Let's get you set up</div>
+    <div class="login-sub">Tell us your name and we'll personalise everything for you.</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="input-group">
+        <div class="input-label">Your Name <span style="color:var(--danger)">*</span></div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="user" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="text" id="user-name-input" placeholder="e.g. Arjun Mehta" />
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Email <span style="color:var(--text-sec);font-weight:400">(optional)</span></div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="mail" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="email" placeholder="you@email.com" />
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Password <span style="color:var(--text-sec);font-weight:400">(optional)</span></div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="lock" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="password" placeholder="Create a password" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="login-footer">
+    <button class="btn-primary" onclick="handleLoginContinue()">Continue</button>
+    <button class="btn-link" onclick="goTo('s-user-type')">Skip for now</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 2. USER TYPE                                 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-user-type">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 1 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:16%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-body">
+    <div class="onboard-q">Who are you? 👋</div>
+    <div class="onboard-sub">This helps us personalise your experience.</div>
+    <div class="option-grid">
+      <div class="option-card" onclick="selectSingle(this,'group-user-type')">
+        <div class="option-icon"><i data-lucide="user" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="option-title">Fresher</div>
+        <div class="option-sub">Just started working</div>
+      </div>
+      <div class="option-card" onclick="selectSingle(this,'group-user-type')">
+        <div class="option-icon"><i data-lucide="building-2" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="option-title">Working Pro</div>
+        <div class="option-sub">Experienced professional</div>
+      </div>
+      <div class="option-card" onclick="selectSingle(this,'group-user-type')">
+        <div class="option-icon"><i data-lucide="book-open" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="option-title">Student</div>
+        <div class="option-sub">Managing allowance</div>
+      </div>
+      <div class="option-card" onclick="selectSingle(this,'group-user-type')">
+        <div class="option-icon"><i data-lucide="pencil-line" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="option-title">Freelancer</div>
+        <div class="option-sub">Variable income</div>
+      </div>
+      <div class="option-card" style="grid-column:span 2;flex-direction:row;align-items:center;gap:var(--sp-icon-text)" onclick="selectSingle(this,'group-user-type')">
+        <div class="option-icon"><i data-lucide="users" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div>
+          <div class="option-title">Family User</div>
+          <div class="option-sub">Managing household finances</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-goal')">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 3. GOAL SELECTION                            -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-goal">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 2 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:33%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-body">
+    <div class="onboard-q">What's your main goal? 🎯</div>
+    <div class="onboard-sub">Pick up to 2 goals to focus on.</div>
+    <div class="chip-row">
+      <div class="chip" onclick="this.classList.toggle('selected')">Save More Money</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Clear Debt</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Start Investing</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Emergency Fund</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Buy a House</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Plan Retirement</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Travel Fund</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">Track Spending</div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-problem')">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 4. BIGGEST CHALLENGE (multi-select)          -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-problem">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 3 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:50%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-body">
+    <div class="onboard-q">Biggest challenges? 😤</div>
+    <div class="onboard-sub">Select all that apply — we'll tackle them together.</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="credit-card" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Overspending</div>
+          <div class="option-row-sub">Money gone before month ends</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="pie-chart" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">No Visibility</div>
+          <div class="option-row-sub">Don't know where money goes</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="trending-down" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Can't Save</div>
+          <div class="option-row-sub">No savings at end of month</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="alert-circle" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Debt Stress</div>
+          <div class="option-row-sub">EMIs eating most income</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="help-circle" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Don't Know Where to Invest</div>
+          <div class="option-row-sub">Unsure about investing options</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+      <div class="option-row" onclick="this.classList.toggle('selected')">
+        <div class="option-row-icon"><i data-lucide="zap" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Never Tracked Expenses</div>
+          <div class="option-row-sub">Starting completely fresh</div>
+        </div>
+        <i data-lucide="check-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent);opacity:0" class="challenge-check"></i>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-income')">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 5. INCOME RANGE                              -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-income">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 4 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:66%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-body">
+    <div class="onboard-q">Monthly income? 💰</div>
+    <div class="onboard-sub">Approximate is fine — we never share this.</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="option-row" onclick="selectSingle(this,'group-income')">
+        <div class="option-row-icon"><i data-lucide="indian-rupee" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Under ₹25,000</div>
+          <div class="option-row-sub">Student / Part-time</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-income')">
+        <div class="option-row-icon"><i data-lucide="indian-rupee" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">₹25,000 – ₹50,000</div>
+          <div class="option-row-sub">Early career professional</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-income')">
+        <div class="option-row-icon"><i data-lucide="indian-rupee" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">₹50,000 – ₹1,00,000</div>
+          <div class="option-row-sub">Mid-level professional</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-income')">
+        <div class="option-row-icon"><i data-lucide="indian-rupee" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">₹1,00,000+</div>
+          <div class="option-row-sub">Senior / High earner</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-tracking-method')">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 6. TRACKING METHOD                           -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-tracking-method">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 5 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:83%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-body">
+    <div class="onboard-q">How do you track expenses? 📊</div>
+    <div class="onboard-sub">Helps us suggest the best method for you.</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="option-row" onclick="selectSingle(this,'group-tracking')">
+        <div class="option-row-icon"><i data-lucide="smartphone" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Apps &amp; Digital</div>
+          <div class="option-row-sub">BHIM, Splitwise or similar</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-tracking')">
+        <div class="option-row-icon"><i data-lucide="file-text" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Spreadsheet / Diary</div>
+          <div class="option-row-sub">Excel, Google Sheets, or notebook</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-tracking')">
+        <div class="option-row-icon"><i data-lucide="brain" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">Memory / Guessing</div>
+          <div class="option-row-sub">I have a rough idea mentally</div>
+        </div>
+      </div>
+      <div class="option-row" onclick="selectSingle(this,'group-tracking')">
+        <div class="option-row-icon"><i data-lucide="x-circle" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="option-row-info">
+          <div class="option-row-title">I Don't Track</div>
+          <div class="option-row-sub">Starting fresh with Lattice</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-monthly-amounts')">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 7. MONTHLY AMOUNTS                           -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-monthly-amounts">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="flex:1">
+      <div class="progress-wrap">
+        <div class="progress-step">Step 6 of 6</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-content" style="padding:8px var(--sp-page) 0">
+    <div class="onboard-q">Your Monthly Numbers 📋</div>
+    <div class="onboard-sub" style="margin-bottom:20px">Fill in your amounts to create your personalised plan.</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="input-group">
+        <div class="input-label">Monthly Salary / Income</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="indian-rupee" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="number" placeholder="e.g. 65000" id="inp-salary"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Current Savings</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="indian-rupee" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="number" placeholder="e.g. 12000"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Fixed Monthly Expenses</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="indian-rupee" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="number" placeholder="e.g. 28000"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Investment Amount <span style="color:var(--text-sec);font-weight:400">(Optional)</span></div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="indian-rupee" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="number" placeholder="e.g. 5000"/>
+        </div>
+      </div>
+      <div style="background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+        <i data-lucide="shield-check" style="color:var(--accent);width:18px;height:18px;stroke-width:1.5;flex-shrink:0;margin-top:1px"></i>
+        <div style="font-size:12px;color:var(--text-sec);line-height:1.5">Your data is private and encrypted. Lattice never shares your financial details.</div>
+      </div>
+    </div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn-primary" onclick="goTo('s-ai-insight')">Analyse with AI ✨</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 8. AI FIRST INSIGHT                          -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-ai-insight">
+  <div class="top-bar no-safe" style="padding-top:16px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0"></div>
+      <span style="font-size:12px;color:var(--success);font-weight:600">AI analysed your profile</span>
+    </div>
+  </div>
+  <div style="padding:0 var(--sp-page) 8px;flex-shrink:0">
+    <div style="font-size:var(--fs-h2);font-weight:700;color:var(--text-pri)">Your First Insight ✨</div>
+  </div>
+
+  <div class="scroll-content" style="padding-bottom:32px">
+    <!-- AI card -->
+    <div style="padding:0 var(--sp-page)">
+      <div class="card-accent" style="border-radius:var(--r-card);padding:20px;border:1px solid rgba(79,140,255,0.2)">
+        <div class="ai-header">
+          <div class="ic ic-ai"><i data-lucide="sparkles" style="width:18px;height:18px;stroke-width:1.5;color:#fff"></i></div>
+          <div>
+            <div class="ai-name">Lattice AI</div>
+            <div class="ai-role">Personal Finance Coach</div>
+          </div>
+          <div style="margin-left:auto"><span class="badge badge-blue">New</span></div>
+        </div>
+        <div class="ai-msg">Based on your income and spending, you're spending <strong style="color:var(--danger)">~43%</strong> on fixed expenses — there's a real opportunity to grow your savings rate to <strong style="color:var(--success)">20%+</strong>.</div>
+        <div class="ai-highlights">
+          <div class="ai-hi">
+            <i data-lucide="trending-up" style="color:var(--success);width:18px;height:18px;stroke-width:1.5;flex-shrink:0;margin-top:1px"></i>
+            <div class="ai-hi-text">Save up to <b>₹13,000/month</b> with smart budgeting — that's <b>₹1.56L/year</b>.</div>
+          </div>
+          <div class="ai-hi">
+            <i data-lucide="piggy-bank" style="color:var(--accent);width:18px;height:18px;stroke-width:1.5;flex-shrink:0;margin-top:1px"></i>
+            <div class="ai-hi-text">A <b>₹2,000/month SIP</b> in an index fund could grow to <b>₹3.7L in 10 years</b>.</div>
+          </div>
+          <div class="ai-hi">
+            <i data-lucide="alert-triangle" style="color:var(--warning);width:18px;height:18px;stroke-width:1.5;flex-shrink:0;margin-top:1px"></i>
+            <div class="ai-hi-text">Your food spend is <b>30% higher</b> than similar profiles. Let's fix that.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Score -->
+    <div class="section">
+      <div class="featured-section-label">
+        <i data-lucide="activity" style="width:14px;height:14px;stroke-width:1.5"></i>
+        Financial Health Score
+      </div>
+      <div class="card" style="display:flex;align-items:center;gap:20px">
+        <div style="position:relative;width:90px;height:90px;flex-shrink:0">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="var(--accent)" stroke-width="8" stroke-dasharray="239" stroke-dashoffset="72" stroke-linecap="round" transform="rotate(-90 45 45)"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column">
+            <div style="font-size:22px;font-weight:800;color:var(--text-pri)">70</div>
+            <div style="font-size:10px;color:var(--text-sec)">/100</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px">Fair</div>
+          <div style="font-size:13px;color:var(--text-sec);line-height:1.5">A few changes can push you to <strong style="color:var(--text-pri)">Excellent</strong> in 3 months.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge badge-green">+5 Savings</span>
+            <span class="badge badge-red">-8 No Emergency Fund</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- First Steps -->
+    <div class="section">
+      <div class="section-title" style="margin-bottom:14px">Recommended First Steps</div>
+      <div class="insight-card" onclick="goTo('s-budget')">
+        <div class="insight-tag">BUDGET</div>
+        <div class="insight-text">Set up your first monthly budget with the 50-30-20 rule</div>
+        <div class="insight-meta">Tap to set up →</div>
+      </div>
+      <div class="insight-card" onclick="goTo('s-investments')">
+        <div class="insight-tag">INVESTMENT</div>
+        <div class="insight-text">Start a ₹500/month SIP — even small amounts compound over time</div>
+        <div class="insight-meta">See investment options →</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:16px var(--sp-page) 32px;flex-shrink:0">
+    <button class="btn-primary" onclick="goTo('s-dashboard')">Go to Dashboard →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 9. DASHBOARD                                 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-dashboard">
+  <!-- Header -->
+  <div class="top-bar" style="padding-bottom:0">
+    <div>
+      <div style="font-size:var(--fs-cap);color:var(--text-sec);margin-bottom:2px">Good evening 👋</div>
+      <div style="font-size:20px;font-weight:700;color:var(--text-pri)" id="dash-name">Arjun</div>
+    </div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40" onclick=""><i data-lucide="search" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <div class="hdr-btn sz-40" onclick="cycleTheme()" id="theme-btn" title="Toggle theme">
+        <i data-lucide="moon" style="width:18px;height:18px;stroke-width:1.5" id="theme-icon"></i>
+      </div>
+      <div class="hdr-btn sz-44" onclick="">
+        <i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.5"></i>
+        <span class="notif-badge"></span>
+      </div>
+      <div class="avatar" onclick="goTo('s-profile')"><span id="dash-avatar-letter">A</span></div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- Balance card -->
+    <div class="balance-card">
+      <div class="balance-label">Net Worth</div>
+      <div class="balance-amount">₹2,34,500</div>
+      <div class="balance-change">▲ ₹8,200 this month (+3.6%)</div>
+      <div class="balance-stats">
+        <div class="b-stat">
+          <div class="b-stat-label">Income</div>
+          <div class="b-stat-val up">₹65,000</div>
+        </div>
+        <div class="b-stat">
+          <div class="b-stat-label">Spent</div>
+          <div class="b-stat-val down">₹38,450</div>
+        </div>
+        <div class="b-stat">
+          <div class="b-stat-label">Saved</div>
+          <div class="b-stat-val acc">₹26,550</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="section" style="padding-bottom:0">
+      <div class="quick-actions">
+        <div class="qa" onclick="goTo('s-expense-breakdown')">
+          <div class="ic ic-red"><i data-lucide="wallet" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div class="qa-label">Expenses</div>
+        </div>
+        <div class="qa" onclick="goTo('s-budget')">
+          <div class="ic ic-blue"><i data-lucide="pie-chart" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div class="qa-label">Budget</div>
+        </div>
+        <div class="qa" onclick="goTo('s-investments')">
+          <div class="ic ic-green"><i data-lucide="trending-up" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div class="qa-label">Invest</div>
+        </div>
+        <div class="qa" onclick="goTo('s-ai-chat')">
+          <div class="ic ic-purple"><i data-lucide="sparkles" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div class="qa-label">AI Coach</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Insight featured -->
+    <div class="section">
+      <div class="featured-section-label">
+        <i data-lucide="sparkles" style="width:13px;height:13px;stroke-width:1.5"></i>
+        AI Recommendation
+      </div>
+      <div class="card-accent" style="border-radius:var(--r-card);padding:18px;border:1px solid rgba(79,140,255,0.2);cursor:pointer" onclick="goTo('s-ai-chat')">
+        <div class="ai-header" style="margin-bottom:10px">
+          <div class="ic ic-ai" style="width:34px;height:34px;border-radius:10px"><i data-lucide="sparkles" style="width:16px;height:16px;stroke-width:1.5;color:#fff"></i></div>
+          <div>
+            <div class="ai-name">Lattice AI</div>
+            <div class="ai-role">Daily Tip</div>
+          </div>
+          <div style="margin-left:auto"><i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec)"></i></div>
+        </div>
+        <div class="ai-msg" style="font-size:13px">🔥 You've saved <strong style="color:var(--success)">₹8,200</strong> more than last month. Weekend food spend is up 42% — consider cooking at home twice more a week to <strong>save ₹1,200/month</strong>.</div>
+      </div>
+    </div>
+
+    <!-- Top Spending -->
+    <div class="section">
+      <div class="section-row">
+        <div class="section-title">Top Spending</div>
+        <div class="see-all" onclick="goTo('s-expense-breakdown')">See all</div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-red"><i data-lucide="utensils" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Food &amp; Dining</div>
+          <div class="list-item-sub">14 transactions · This month</div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹8,400</div>
+          <div class="list-right-sub" style="color:var(--danger)">▲ 12%</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-blue"><i data-lucide="home" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Housing &amp; Rent</div>
+          <div class="list-item-sub">1 transaction · Fixed</div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹18,000</div>
+          <div class="list-right-sub" style="color:var(--text-sec)">No change</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-teal"><i data-lucide="zap" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Utilities</div>
+          <div class="list-item-sub">3 transactions</div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹2,800</div>
+          <div class="list-right-sub" style="color:var(--success)">▼ 8%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learn Today featured -->
+    <div class="section" style="padding-bottom:8px">
+      <div class="featured-section-label">
+        <i data-lucide="play-circle" style="width:13px;height:13px;stroke-width:1.5"></i>
+        Learn Today
+      </div>
+      <div class="section-row" style="margin-bottom:12px">
+        <div class="section-title"></div>
+        <div class="see-all" onclick="goTo('s-learn')">See all</div>
+      </div>
+      <div class="reel-card" onclick="goTo('s-reel-detail')">
+        <div class="reel-thumb" style="background:linear-gradient(135deg,#1a2340,#1a1330)">
+          <div class="reel-play">
+            <i data-lucide="play" style="width:22px;height:22px;stroke-width:1.5;margin-left:3px"></i>
+          </div>
+        </div>
+        <div class="reel-card-info">
+          <div class="reel-category">SIP &amp; Mutual Funds</div>
+          <div class="reel-title">How ₹500/month becomes ₹5 Lakhs in 10 years</div>
+          <div class="reel-meta">
+            <div class="reel-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i> 3 min</div>
+            <div class="reel-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i> 12.4K</div>
+            <div class="reel-save-btn"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pb-nav"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav" id="nav-dash">
+    <div class="nav-item active" onclick="setNav('nav-dash',0);goTo('s-dashboard')">
+      <i data-lucide="home" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="setNav('nav-dash',1);goTo('s-expense-breakdown')">
+      <i data-lucide="wallet" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i>
+      <span class="nav-label">Expenses</span>
+    </div>
+    <div class="nav-item" onclick="setNav('nav-dash',2);goTo('s-ai-coach')">
+      <i data-lucide="sparkles" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i>
+      <span class="nav-label">AI Coach</span>
+    </div>
+    <div class="nav-item" onclick="setNav('nav-dash',3);goTo('s-learn')">
+      <i data-lucide="play-circle" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i>
+      <span class="nav-label">Learn</span>
+    </div>
+    <div class="nav-item" onclick="setNav('nav-dash',4);goTo('s-profile')">
+      <i data-lucide="user" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 10. EXPENSE BREAKDOWN                        -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-expense-breakdown">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Expenses</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="calendar" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <div class="hdr-btn sz-40"><i data-lucide="filter" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- Month selector -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px;padding:0 var(--sp-page) 16px">
+      <div style="cursor:pointer;color:var(--text-sec)"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+      <div style="font-size:15px;font-weight:600;color:var(--text-pri)">April 2025</div>
+      <div style="cursor:pointer;color:var(--text-sec)"><i data-lucide="chevron-right" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    </div>
+
+    <!-- Ring chart -->
+    <div style="padding:0 var(--sp-page)">
+      <div class="card">
+        <div class="ring-wrap">
+          <div style="flex-shrink:0">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="10"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#EF4444" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="0"   stroke-linecap="round" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#4F8CFF" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="202" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#2DD4BF" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="245" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#A78BFA" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="261" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-bottom:4px">Total Spent</div>
+            <div style="font-size:22px;font-weight:700;color:var(--text-pri);margin-bottom:2px">₹38,450</div>
+            <div style="font-size:var(--fs-cap);color:var(--text-sec);margin-bottom:12px">of ₹65,000 income</div>
+            <div class="ring-legend">
+              <div class="ring-legend-item">
+                <div class="ring-dot" style="background:#EF4444"></div>
+                <div class="ring-legend-name">Housing</div>
+                <div class="ring-legend-pct">47%</div>
+              </div>
+              <div class="ring-legend-item">
+                <div class="ring-dot" style="background:#4F8CFF"></div>
+                <div class="ring-legend-name">Food</div>
+                <div class="ring-legend-pct">22%</div>
+              </div>
+              <div class="ring-legend-item">
+                <div class="ring-dot" style="background:#2DD4BF"></div>
+                <div class="ring-legend-name">Utilities</div>
+                <div class="ring-legend-pct">7%</div>
+              </div>
+              <div class="ring-legend-item">
+                <div class="ring-dot" style="background:#A78BFA"></div>
+                <div class="ring-legend-name">Transport</div>
+                <div class="ring-legend-pct">6%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title" style="margin-bottom:14px">Categories</div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-red"><i data-lucide="home" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Housing &amp; Rent</div>
+          <div style="margin-bottom:6px"><span class="list-item-sub">1 transaction</span></div>
+          <div class="budget-bar-bg" style="margin-right:0"><div class="budget-bar-fill" style="width:80%;background:#EF4444"></div></div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹18,000</div>
+          <div class="list-right-sub" style="color:var(--text-sec)">47%</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-blue"><i data-lucide="utensils" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Food &amp; Dining</div>
+          <div style="margin-bottom:6px"><span class="list-item-sub">14 transactions</span></div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:60%;background:#4F8CFF"></div></div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹8,420</div>
+          <div class="list-right-sub" style="color:var(--danger)">▲ 12%</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-teal"><i data-lucide="zap" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Utilities</div>
+          <div style="margin-bottom:6px"><span class="list-item-sub">3 transactions</span></div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:35%;background:#2DD4BF"></div></div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹2,800</div>
+          <div class="list-right-sub" style="color:var(--success)">▼ 8%</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-purple"><i data-lucide="car" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Transport</div>
+          <div style="margin-bottom:6px"><span class="list-item-sub">8 transactions</span></div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:28%;background:#A78BFA"></div></div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹2,300</div>
+          <div class="list-right-sub" style="color:var(--text-sec)">–</div>
+        </div>
+      </div>
+
+      <div class="list-item" onclick="goTo('s-expense-category')">
+        <div class="ic ic-orange"><i data-lucide="shopping-bag" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div class="list-item-info">
+          <div class="list-item-title">Shopping</div>
+          <div style="margin-bottom:6px"><span class="list-item-sub">6 transactions</span></div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:20%;background:#F59E0B"></div></div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-right-main">₹4,930</div>
+          <div class="list-right-sub" style="color:var(--success)">▼ 5%</div>
+        </div>
+      </div>
+    </div>
+    <div class="pb-nav"></div>
+  </div>
+
+  <div class="bottom-nav" id="nav-exp">
+    <div class="nav-item" onclick="setNav('nav-exp',0);goTo('s-dashboard')"><i data-lucide="home" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Home</span></div>
+    <div class="nav-item active" onclick="setNav('nav-exp',1)"><i data-lucide="wallet" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Expenses</span></div>
+    <div class="nav-item" onclick="setNav('nav-exp',2);goTo('s-ai-coach')"><i data-lucide="sparkles" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">AI Coach</span></div>
+    <div class="nav-item" onclick="setNav('nav-exp',3);goTo('s-learn')"><i data-lucide="play-circle" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Learn</span></div>
+    <div class="nav-item" onclick="setNav('nav-exp',4);goTo('s-profile')"><i data-lucide="user" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Profile</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 11. EXPENSE CATEGORY DETAIL                  -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-expense-category">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Food &amp; Dining</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="more-horizontal" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding-bottom:20px">
+    <div style="padding:0 var(--sp-page) 20px">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div class="ic ic-blue ic-lg"><i data-lucide="utensils" style="width:24px;height:24px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:26px;font-weight:700;color:var(--text-pri);line-height:1.1">₹8,420</div>
+          <div style="font-size:13px;color:var(--danger);margin-top:2px">▲ 12% vs last month</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:var(--fs-cap);color:var(--text-sec);margin-bottom:3px">Budget</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text-pri)">₹7,000</div>
+        </div>
+      </div>
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:12px 14px">
+        <div style="font-size:12px;color:var(--danger);font-weight:600;margin-bottom:3px">⚠ Over Budget</div>
+        <div style="font-size:13px;color:var(--text-sec)">You're ₹1,420 over budget this month. Reduce dining out by 2x.</div>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="bar-chart">
+      <div class="bar-col-wrap"><div class="bar-col" style="height:45px;background:var(--accent);opacity:.45"></div><div class="bar-col-label">Nov</div></div>
+      <div class="bar-col-wrap"><div class="bar-col" style="height:60px;background:var(--accent);opacity:.55"></div><div class="bar-col-label">Dec</div></div>
+      <div class="bar-col-wrap"><div class="bar-col" style="height:52px;background:var(--accent);opacity:.55"></div><div class="bar-col-label">Jan</div></div>
+      <div class="bar-col-wrap"><div class="bar-col" style="height:70px;background:var(--accent);opacity:.7"></div><div class="bar-col-label">Feb</div></div>
+      <div class="bar-col-wrap"><div class="bar-col" style="height:65px;background:var(--accent);opacity:.8"></div><div class="bar-col-label">Mar</div></div>
+      <div class="bar-col-wrap"><div class="bar-col" style="height:95px;background:#EF4444;opacity:1"></div><div class="bar-col-label">Apr</div></div>
+    </div>
+
+    <div style="padding:0 var(--sp-page);margin-bottom:12px">
+      <div class="section-title">Transactions</div>
+    </div>
+
+    <div class="txn-row"><div class="ic ic-blue ic-sm"><i data-lucide="coffee" style="width:16px;height:16px;stroke-width:1.5"></i></div><div class="txn-info"><div class="txn-name">Blue Tokai Coffee</div><div class="txn-date">Apr 16 · Debit Card</div></div><div class="txn-amount" style="color:var(--danger)">-₹480</div></div>
+    <div class="txn-row"><div class="ic ic-orange ic-sm"><i data-lucide="pizza" style="width:16px;height:16px;stroke-width:1.5"></i></div><div class="txn-info"><div class="txn-name">Swiggy Order</div><div class="txn-date">Apr 15 · UPI</div></div><div class="txn-amount" style="color:var(--danger)">-₹654</div></div>
+    <div class="txn-row"><div class="ic ic-teal ic-sm"><i data-lucide="shopping-cart" style="width:16px;height:16px;stroke-width:1.5"></i></div><div class="txn-info"><div class="txn-name">Nature's Basket</div><div class="txn-date">Apr 13 · Credit Card</div></div><div class="txn-amount" style="color:var(--danger)">-₹1,820</div></div>
+    <div class="txn-row"><div class="ic ic-purple ic-sm"><i data-lucide="utensils" style="width:16px;height:16px;stroke-width:1.5"></i></div><div class="txn-info"><div class="txn-name">Social Kitchen</div><div class="txn-date">Apr 12 · UPI</div></div><div class="txn-amount" style="color:var(--danger)">-₹2,100</div></div>
+    <div class="txn-row" style="border-bottom:none"><div class="ic ic-blue ic-sm"><i data-lucide="coffee" style="width:16px;height:16px;stroke-width:1.5"></i></div><div class="txn-info"><div class="txn-name">Zomato Order</div><div class="txn-date">Apr 10 · Net Banking</div></div><div class="txn-amount" style="color:var(--danger)">-₹543</div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 12. BUDGET SETUP                             -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-budget">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Budget Setup</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="pencil-line" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding:0 var(--sp-page) 24px">
+    <div class="card-accent" style="border-radius:var(--r-card);padding:16px;margin-bottom:20px;border:1px solid rgba(79,140,255,0.2)">
+      <div style="font-size:var(--fs-cap);color:var(--text-sec);margin-bottom:4px">Monthly Income</div>
+      <div style="font-size:26px;font-weight:700;color:var(--text-pri);margin-bottom:14px">₹65,000</div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;text-align:center;background:rgba(255,255,255,0.05);border-radius:10px;padding:8px">
+          <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-bottom:3px">Budgeted</div>
+          <div style="font-size:14px;font-weight:600;color:var(--accent)">₹52,000</div>
+        </div>
+        <div style="flex:1;text-align:center;background:rgba(255,255,255,0.05);border-radius:10px;padding:8px">
+          <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-bottom:3px">Unallocated</div>
+          <div style="font-size:14px;font-weight:600;color:var(--success)">₹13,000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget items -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="display:flex;align-items:center;gap:var(--sp-icon-text)">
+        <div class="ic ic-red"><i data-lucide="home" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:var(--fs-body);font-weight:600;color:var(--text-pri);margin-bottom:6px">Housing &amp; Rent</div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:90%;background:#EF4444"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹18,000 spent</span>
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹20,000 limit</span>
+          </div>
+        </div>
+        <i data-lucide="pencil-line" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);cursor:pointer;flex-shrink:0"></i>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;gap:var(--sp-icon-text)">
+        <div class="ic ic-blue"><i data-lucide="utensils" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:var(--fs-body);font-weight:600;color:var(--text-pri);margin-bottom:6px">Food &amp; Dining</div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:100%;background:#EF4444"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:var(--fs-micro);color:var(--danger)">₹8,420 spent ⚠</span>
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹7,000 limit</span>
+          </div>
+        </div>
+        <i data-lucide="pencil-line" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);cursor:pointer;flex-shrink:0"></i>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;gap:var(--sp-icon-text)">
+        <div class="ic ic-teal"><i data-lucide="zap" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:var(--fs-body);font-weight:600;color:var(--text-pri);margin-bottom:6px">Utilities</div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:56%;background:#2DD4BF"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹2,800 spent</span>
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹5,000 limit</span>
+          </div>
+        </div>
+        <i data-lucide="pencil-line" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);cursor:pointer;flex-shrink:0"></i>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;gap:var(--sp-icon-text)">
+        <div class="ic ic-green"><i data-lucide="piggy-bank" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:var(--fs-body);font-weight:600;color:var(--text-pri);margin-bottom:6px">Savings Goal</div>
+          <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:52%;background:#22C55E"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹7,800 saved</span>
+            <span style="font-size:var(--fs-micro);color:var(--text-sec)">₹15,000 goal</span>
+          </div>
+        </div>
+        <i data-lucide="pencil-line" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);cursor:pointer;flex-shrink:0"></i>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn-ghost">+ Add Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 13. AI COACH HOME                            -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-ai-coach">
+  <div class="top-bar">
+    <div class="top-bar-title">AI Coach</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40" onclick="cycleTheme()"><i data-lucide="moon" style="width:18px;height:18px;stroke-width:1.5" id="coach-theme-icon"></i></div>
+      <div class="hdr-btn sz-44"><i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.5"></i><span class="notif-badge"></span></div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- Hero -->
+    <div style="padding:0 var(--sp-page)">
+      <div class="coach-hero">
+        <div class="coach-ai-av"><i data-lucide="sparkles" style="color:#fff;width:24px;height:24px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="coach-title" id="coach-name-title">Hi Arjun, I'm Lattice AI</div>
+          <div class="coach-sub">Your personal finance coach. Ask me anything about budgeting, investing, or saving.</div>
+          <button class="btn-primary" style="margin-top:14px;padding:12px" onclick="goTo('s-ai-chat')">Start Chat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Insights featured -->
+    <div class="section">
+      <div class="featured-section-label">
+        <i data-lucide="zap" style="width:13px;height:13px;stroke-width:1.5"></i>
+        Weekly Insights
+      </div>
+      <div class="insight-card" onclick="goTo('s-ai-chat')" style="border:1px solid rgba(239,68,68,0.2);background:rgba(239,68,68,0.05)">
+        <div class="insight-tag" style="color:var(--danger)">SPENDING ALERT</div>
+        <div class="insight-text">Your food spend is 20% above budget. Ordering in less twice a week saves ₹1,200/month.</div>
+        <div class="insight-meta">Personalised for you</div>
+      </div>
+      <div class="insight-card" onclick="goTo('s-investments')">
+        <div class="insight-tag">INVESTMENT TIP</div>
+        <div class="insight-text">You have ₹13,000 unallocated. Moving ₹5,000 to a flexi-cap SIP can earn 13% p.a.</div>
+        <div class="insight-meta">Based on your income · See options →</div>
+      </div>
+      <div class="insight-card" onclick="goTo('s-ai-chat')">
+        <div class="insight-tag">SAFETY NET</div>
+        <div class="insight-text">You have 1.2 months of emergency fund. Build it to 6 months — add ₹3,000/month.</div>
+        <div class="insight-meta">Goal: ₹3.9L · Current: ₹78K</div>
+      </div>
+    </div>
+
+    <!-- Suggested Qs -->
+    <div class="section">
+      <div class="section-title" style="margin-bottom:12px">Ask AI Coach</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="suggested-q" onclick="goTo('s-ai-chat')">
+          <span>How can I save ₹1 lakh this year?</span>
+          <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;flex-shrink:0;color:var(--text-sec)"></i>
+        </div>
+        <div class="suggested-q" onclick="goTo('s-ai-chat')">
+          <span>Should I pay off debt or invest?</span>
+          <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;flex-shrink:0;color:var(--text-sec)"></i>
+        </div>
+        <div class="suggested-q" onclick="goTo('s-ai-chat')">
+          <span>Which tax-saving investments suit me?</span>
+          <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;flex-shrink:0;color:var(--text-sec)"></i>
+        </div>
+        <div class="suggested-q" onclick="goTo('s-ai-chat')">
+          <span>Create a budget for next month</span>
+          <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;flex-shrink:0;color:var(--text-sec)"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section" style="padding-bottom:8px">
+      <div class="section-title" style="margin-bottom:12px">Achievements</div>
+      <div style="display:flex;gap:10px">
+        <div class="card" style="flex:1;text-align:center;padding:16px 12px">
+          <div class="ic ic-blue" style="margin:0 auto 8px"><i data-lucide="target" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-pri)">Goal Setter</div>
+          <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-top:2px">Set 3 goals</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center;padding:16px 12px">
+          <div class="ic ic-green" style="margin:0 auto 8px"><i data-lucide="bar-chart-2" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-pri)">Tracker</div>
+          <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-top:2px">7 day streak</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center;padding:16px 12px;opacity:0.4">
+          <div class="ic" style="margin:0 auto 8px;background:var(--icon-overlay)"><i data-lucide="award" style="width:20px;height:20px;stroke-width:1.5;color:var(--text-sec)"></i></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-pri)">Investor</div>
+          <div style="font-size:var(--fs-micro);color:var(--text-sec);margin-top:2px">Start first SIP</div>
+        </div>
+      </div>
+    </div>
+    <div class="pb-nav"></div>
+  </div>
+
+  <div class="bottom-nav" id="nav-coach">
+    <div class="nav-item" onclick="setNav('nav-coach',0);goTo('s-dashboard')"><i data-lucide="home" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Home</span></div>
+    <div class="nav-item" onclick="setNav('nav-coach',1);goTo('s-expense-breakdown')"><i data-lucide="wallet" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Expenses</span></div>
+    <div class="nav-item active" onclick="setNav('nav-coach',2)"><i data-lucide="sparkles" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">AI Coach</span></div>
+    <div class="nav-item" onclick="setNav('nav-coach',3);goTo('s-learn')"><i data-lucide="play-circle" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Learn</span></div>
+    <div class="nav-item" onclick="setNav('nav-coach',4);goTo('s-profile')"><i data-lucide="user" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Profile</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 14. AI CHAT                                  -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-ai-chat" style="display:none">
+  <div class="top-bar" style="padding-bottom:12px">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+      <div class="ic ic-ai" style="width:34px;height:34px;border-radius:10px"><i data-lucide="sparkles" style="width:16px;height:16px;stroke-width:1.5;color:#fff"></i></div>
+      <div style="min-width:0">
+        <div style="font-size:15px;font-weight:600;color:var(--text-pri)">Lattice AI</div>
+        <div style="font-size:var(--fs-cap);color:var(--success);display:flex;align-items:center;gap:4px">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0"></div>Online
+        </div>
+      </div>
+    </div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="more-horizontal" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chat-msgs">
+    <div class="bubble ai">
+      <div class="bubble-av"><i data-lucide="sparkles" style="color:#fff;width:13px;height:13px;stroke-width:1.5"></i></div>
+      <div class="bubble-body">
+        <div class="bubble-text">Hey! 👋 I'm Lattice AI, your personal finance coach. I've looked at your profile and have some insights ready. What would you like to explore today?</div>
+        <div class="bubble-time">10:30 AM</div>
+      </div>
+    </div>
+    <div class="bubble user">
+      <div class="bubble-text">How can I save ₹1 lakh this year?</div>
+      <div class="bubble-time">10:31 AM</div>
+    </div>
+    <div class="bubble ai">
+      <div class="bubble-av"><i data-lucide="sparkles" style="color:#fff;width:13px;height:13px;stroke-width:1.5"></i></div>
+      <div class="bubble-body">
+        <div class="bubble-text">Great goal! Here's your personalised plan:<br><br><strong style="color:var(--accent)">₹8,330/month</strong> needed to hit ₹1L by Dec.<br><br>✅ Cut food spend by ₹1,200/month<br>✅ Redirect ₹7,130 from savings<br>✅ Stop 2 unused subscriptions (−₹800)<br><br>Want me to set this as your goal?</div>
+        <div class="bubble-time">10:31 AM</div>
+      </div>
+    </div>
+    <div class="bubble user">
+      <div class="bubble-text">Yes, set it as my goal!</div>
+      <div class="bubble-time">10:32 AM</div>
+    </div>
+    <div class="bubble ai">
+      <div class="bubble-av"><i data-lucide="sparkles" style="color:#fff;width:13px;height:13px;stroke-width:1.5"></i></div>
+      <div class="bubble-body">
+        <div class="bubble-text">🎯 Done! Goal set: <strong style="color:var(--success)">Save ₹1,00,000 by Dec 2025</strong>.<br><br>I'll send you weekly nudges to keep you on track. You've got this!</div>
+        <div class="bubble-time">10:32 AM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky chat bar — always above keyboard -->
+  <div class="chat-bar" id="chat-bar">
+    <div class="chat-input-wrap">
+      <div class="chat-icon-btn"><i data-lucide="paperclip" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <input class="chat-inp" type="text" id="chat-inp" placeholder="Ask anything about your money..." autocomplete="off"/>
+      <div class="chat-icon-btn"><i data-lucide="mic" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+    <button class="chat-send-btn" onclick="sendChat()">
+      <i data-lucide="send" style="width:16px;height:16px;stroke-width:1.5"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 15. INVESTMENT SUGGESTIONS                   -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-investments">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Invest Smarter</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="filter" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding:0 var(--sp-page) 24px">
+    <!-- AI recommendation -->
+    <div class="card-accent" style="border-radius:var(--r-card);padding:16px;margin-bottom:var(--sp-between-cards);border:1px solid rgba(79,140,255,0.2);display:flex;gap:12px;align-items:flex-start">
+      <div class="ic ic-blue" style="flex-shrink:0"><i data-lucide="sparkles" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:4px">AI Recommended</div>
+        <div style="font-size:13px;color:var(--text-sec);line-height:1.5">Based on your risk profile and <strong style="color:var(--text-pri)">₹13,000 surplus</strong>, here are the best options for you right now:</div>
+      </div>
+    </div>
+
+    <!-- Goal chips -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;color:var(--text-sec);margin-bottom:10px">Filter by Goal</div>
+      <div class="chip-row">
+        <div class="chip selected" onclick="filterChip(this)">All</div>
+        <div class="chip" onclick="filterChip(this)">Low Risk</div>
+        <div class="chip" onclick="filterChip(this)">High Returns</div>
+        <div class="chip" onclick="filterChip(this)">Tax Saving</div>
+        <div class="chip" onclick="filterChip(this)">Short Term</div>
+      </div>
+    </div>
+
+    <div style="font-size:var(--fs-section);font-weight:600;color:var(--text-pri);margin-bottom:14px">SIP Recommendations</div>
+
+    <!-- Card 1 -->
+    <div class="invest-card">
+      <div class="invest-header">
+        <div class="ic ic-blue ic-lg"><i data-lucide="trending-up" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="invest-name-block">
+          <div class="invest-name">Nifty 50 Index Fund</div>
+          <div class="invest-type-label">Equity · Low Risk</div>
+        </div>
+        <div class="invest-returns">
+          <div class="invest-ret-val">14.2%</div>
+          <div class="invest-ret-label">5Y CAGR</div>
+        </div>
+      </div>
+      <div class="invest-desc">Tracks India's top 50 companies. Ideal for first-time investors with a 5+ year horizon.</div>
+      <div class="invest-meta-row" style="margin-bottom:14px">
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Min SIP</div>
+          <div class="invest-meta-val">₹500</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Risk Level</div>
+          <div class="invest-meta-val" style="color:var(--success)">Low</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Exit Load</div>
+          <div class="invest-meta-val">Nil</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="padding:13px;font-size:var(--fs-body)">Start SIP</button>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="invest-card">
+      <div class="invest-header">
+        <div class="ic ic-purple ic-lg"><i data-lucide="bar-chart-2" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="invest-name-block">
+          <div class="invest-name">Flexi Cap Growth Fund</div>
+          <div class="invest-type-label">Equity · Medium Risk</div>
+        </div>
+        <div class="invest-returns">
+          <div class="invest-ret-val">18.7%</div>
+          <div class="invest-ret-label">5Y CAGR</div>
+        </div>
+      </div>
+      <div class="invest-desc">Dynamic allocation across market caps. Good for wealth creation over 7+ years.</div>
+      <div class="invest-meta-row" style="margin-bottom:14px">
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Min SIP</div>
+          <div class="invest-meta-val">₹1,000</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Risk Level</div>
+          <div class="invest-meta-val" style="color:var(--warning)">Medium</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Exit Load</div>
+          <div class="invest-meta-val">1%</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="padding:13px;font-size:var(--fs-body)">Start SIP</button>
+    </div>
+
+    <div style="font-size:var(--fs-section);font-weight:600;color:var(--text-pri);margin-bottom:14px">Fixed Income</div>
+
+    <!-- Card 3 -->
+    <div class="invest-card">
+      <div class="invest-header">
+        <div class="ic ic-teal ic-lg"><i data-lucide="shield-check" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+        <div class="invest-name-block">
+          <div class="invest-name">Digital Fixed Deposit</div>
+          <div class="invest-type-label">Debt · No Risk</div>
+        </div>
+        <div class="invest-returns">
+          <div class="invest-ret-val">7.5%</div>
+          <div class="invest-ret-label">Annual</div>
+        </div>
+      </div>
+      <div class="invest-desc">Guaranteed returns. DICGC insured up to ₹5L. Best for emergency corpus.</div>
+      <div class="invest-meta-row" style="margin-bottom:14px">
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Min Amount</div>
+          <div class="invest-meta-val">₹5,000</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Risk Level</div>
+          <div class="invest-meta-val" style="color:var(--success)">None</div>
+        </div>
+        <div class="invest-meta-cell">
+          <div class="invest-meta-lbl">Tenure</div>
+          <div class="invest-meta-val">Flexible</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="padding:13px;font-size:var(--fs-body)">Open FD</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 16. LEARN FEED                               -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-learn">
+  <div class="top-bar">
+    <div class="top-bar-title">Learn</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="search" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <div class="hdr-btn sz-40" onclick="cycleTheme()"><i data-lucide="moon" style="width:18px;height:18px;stroke-width:1.5" id="learn-theme-icon"></i></div>
+      <div class="hdr-btn sz-44"><i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.5"></i><span class="notif-badge"></span></div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- Search bar -->
+    <div style="padding:0 var(--sp-page) 14px">
+      <div class="input-wrap" style="border-radius:14px">
+        <i data-lucide="search" style="width:18px;height:18px;stroke-width:1.5;color:var(--text-sec);flex-shrink:0"></i>
+        <input type="text" placeholder="Search videos, podcasts, articles…" style="padding:12px 0"/>
+      </div>
+    </div>
+
+    <!-- Filter chips -->
+    <div style="padding:0 var(--sp-page) 14px">
+      <div class="chip-row">
+        <div class="chip selected" onclick="filterChip(this)">All</div>
+        <div class="chip" onclick="filterChip(this)">Investing</div>
+        <div class="chip" onclick="filterChip(this)">Budgeting</div>
+        <div class="chip" onclick="filterChip(this)">Tax</div>
+        <div class="chip" onclick="filterChip(this)">Insurance</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;border-bottom:1px solid var(--border);padding:0 var(--sp-page);margin-bottom:16px">
+      <div class="learn-tab active" id="lt-reels" onclick="switchLearnTab('reels')">Reels</div>
+      <div class="learn-tab" id="lt-pods" onclick="switchLearnTab('pods')">Podcasts</div>
+      <div class="learn-tab" id="lt-articles" onclick="switchLearnTab('articles')">Articles</div>
+    </div>
+
+    <!-- Reels -->
+    <div id="tab-reels" style="padding:0 var(--sp-page)">
+      <div class="reel-card" onclick="goTo('s-reel-detail')">
+        <div class="reel-thumb" style="background:linear-gradient(135deg,#1a2340,#1a1330)">
+          <div class="reel-play"><i data-lucide="play" style="width:22px;height:22px;stroke-width:1.5;margin-left:3px"></i></div>
+        </div>
+        <div class="reel-card-info">
+          <div class="reel-category">SIP &amp; Mutual Funds</div>
+          <div class="reel-title">How ₹500/month becomes ₹5 Lakhs in 10 years</div>
+          <div class="reel-meta">
+            <div class="reel-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>3 min</div>
+            <div class="reel-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>12.4K</div>
+            <div class="reel-save-btn"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="reel-card" onclick="goTo('s-reel-detail')">
+        <div class="reel-thumb" style="background:linear-gradient(135deg,#1a1330,#0d1a1a)">
+          <div class="reel-play"><i data-lucide="play" style="width:22px;height:22px;stroke-width:1.5;margin-left:3px"></i></div>
+        </div>
+        <div class="reel-card-info">
+          <div class="reel-category">Tax Saving</div>
+          <div class="reel-title">Section 80C explained in 3 minutes — save ₹46K in taxes</div>
+          <div class="reel-meta">
+            <div class="reel-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>4 min</div>
+            <div class="reel-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>8.2K</div>
+            <div class="reel-save-btn"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="reel-card" onclick="goTo('s-reel-detail')">
+        <div class="reel-thumb" style="background:linear-gradient(135deg,#1a2a20,#0d1a14)">
+          <div class="reel-play"><i data-lucide="play" style="width:22px;height:22px;stroke-width:1.5;margin-left:3px"></i></div>
+        </div>
+        <div class="reel-card-info">
+          <div class="reel-category">Budgeting</div>
+          <div class="reel-title">The 50-30-20 rule: The only budget you'll ever need</div>
+          <div class="reel-meta">
+            <div class="reel-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>2 min</div>
+            <div class="reel-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>22K</div>
+            <div class="reel-save-btn"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-nav"></div>
+    </div>
+
+    <!-- Podcasts -->
+    <div id="tab-pods" style="display:none;padding:0 var(--sp-page)">
+      <div class="podcast-card" onclick="goTo('s-podcast-detail')">
+        <div class="podcast-thumb" style="background:linear-gradient(135deg,#1a2340,#1a1330)"><i data-lucide="headphones" style="color:#4F8CFF;width:24px;height:24px;stroke-width:1.5"></i></div>
+        <div class="podcast-body">
+          <div class="podcast-title">The Personal Finance Podcast</div>
+          <div class="podcast-host">by Ankur Warikoo</div>
+          <div class="podcast-footer">
+            <span class="badge badge-blue">New</span>
+            <span style="font-size:var(--fs-cap);color:var(--text-sec)">32 min</span>
+            <div class="podcast-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="podcast-card" onclick="goTo('s-podcast-detail')">
+        <div class="podcast-thumb" style="background:linear-gradient(135deg,#1a1330,#2a1a30)"><i data-lucide="headphones" style="color:#A78BFA;width:24px;height:24px;stroke-width:1.5"></i></div>
+        <div class="podcast-body">
+          <div class="podcast-title">Retire Early India — The FIRE Movement</div>
+          <div class="podcast-host">by Nikhil Kamath</div>
+          <div class="podcast-footer">
+            <span style="font-size:var(--fs-cap);color:var(--text-sec)">48 min</span>
+            <div class="podcast-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="podcast-card" onclick="goTo('s-podcast-detail')">
+        <div class="podcast-thumb" style="background:linear-gradient(135deg,#0d1a1a,#1a2a1a)"><i data-lucide="headphones" style="color:#2DD4BF;width:24px;height:24px;stroke-width:1.5"></i></div>
+        <div class="podcast-body">
+          <div class="podcast-title">Mutual Funds Demystified</div>
+          <div class="podcast-host">by Zerodha Varsity</div>
+          <div class="podcast-footer">
+            <span style="font-size:var(--fs-cap);color:var(--text-sec)">25 min</span>
+            <div class="podcast-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-nav"></div>
+    </div>
+
+    <!-- Articles -->
+    <div id="tab-articles" style="display:none;padding:0 var(--sp-page)">
+      <div class="article-card" onclick="goTo('s-article-detail')">
+        <div class="article-top">
+          <div style="flex:1">
+            <div style="font-size:var(--fs-micro);color:var(--accent);font-weight:600;margin-bottom:4px">INVESTING</div>
+            <div class="article-title">Why every 25-year-old should start a SIP today — compound interest explained</div>
+          </div>
+          <div class="article-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+        </div>
+        <div class="article-meta">
+          <div class="article-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>5 min read</div>
+          <div class="article-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>3.4K</div>
+        </div>
+      </div>
+      <div class="article-card" onclick="goTo('s-article-detail')">
+        <div class="article-top">
+          <div style="flex:1">
+            <div style="font-size:var(--fs-micro);color:var(--warning);font-weight:600;margin-bottom:4px">TAX</div>
+            <div class="article-title">New Tax Regime vs Old: Which saves you more in FY2025-26?</div>
+          </div>
+          <div class="article-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+        </div>
+        <div class="article-meta">
+          <div class="article-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>8 min read</div>
+          <div class="article-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>7.1K</div>
+        </div>
+      </div>
+      <div class="article-card" onclick="goTo('s-article-detail')">
+        <div class="article-top">
+          <div style="flex:1">
+            <div style="font-size:var(--fs-micro);color:var(--teal);font-weight:600;margin-bottom:4px">INSURANCE</div>
+            <div class="article-title">How much term insurance do you actually need? The formula no one tells you</div>
+          </div>
+          <div class="article-save"><i data-lucide="bookmark" style="width:16px;height:16px;stroke-width:1.5"></i></div>
+        </div>
+        <div class="article-meta">
+          <div class="article-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>6 min read</div>
+          <div class="article-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>2.8K</div>
+        </div>
+      </div>
+      <div class="pb-nav"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav" id="nav-learn">
+    <div class="nav-item" onclick="setNav('nav-learn',0);goTo('s-dashboard')"><i data-lucide="home" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Home</span></div>
+    <div class="nav-item" onclick="setNav('nav-learn',1);goTo('s-expense-breakdown')"><i data-lucide="wallet" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Expenses</span></div>
+    <div class="nav-item" onclick="setNav('nav-learn',2);goTo('s-ai-coach')"><i data-lucide="sparkles" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">AI Coach</span></div>
+    <div class="nav-item active" onclick="setNav('nav-learn',3)"><i data-lucide="play-circle" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Learn</span></div>
+    <div class="nav-item" onclick="setNav('nav-learn',4);goTo('s-profile')"><i data-lucide="user" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Profile</span></div>
+  </div>
+</div>
+
+<!-- LEARN TAB STYLE -->
+<style>
+.learn-tab {
+  padding:10px 14px; font-size:var(--fs-body); font-weight:500;
+  color:var(--text-sec); cursor:pointer; white-space:nowrap;
+  border-bottom:2px solid transparent; transition:all 0.2s;
+}
+.learn-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+</style>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 17. REEL / VIDEO DETAIL                      -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-reel-detail" style="background:#000">
+  <div style="position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;padding:52px var(--sp-page) 12px;gap:var(--sp-icon-text)">
+    <div class="back-btn" onclick="goBack()" style="background:rgba(0,0,0,0.5);border-color:rgba(255,255,255,0.15)"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5;color:#fff"></i></div>
+    <div style="flex:1;font-size:var(--fs-section);font-weight:600;color:#fff">Finance Reel</div>
+    <div style="cursor:pointer;color:#fff"><i data-lucide="share-2" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+  </div>
+
+  <div class="reel-player-area">
+    <div style="text-align:center;padding:80px 24px 20px">
+      <div class="ic ic-ai ic-lg" style="margin:0 auto 20px;width:80px;height:80px;border-radius:24px">
+        <i data-lucide="trending-up" style="color:#fff;width:40px;height:40px;stroke-width:1.5"></i>
+      </div>
+      <div style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:10px">How ₹500/month becomes ₹5 Lakhs in 10 years</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6">The power of compound interest illustrated through a simple SIP calculation.</div>
+    </div>
+    <div class="reel-overlay">
+      <div class="reel-progress-bar"><div class="reel-progress-fill"></div></div>
+      <div class="reel-overlay-actions">
+        <div class="reel-overlay-info">
+          <div class="reel-overlay-title">SIP &amp; Mutual Funds</div>
+          <div class="reel-overlay-sub">@lattice_finance · 3 min</div>
+        </div>
+        <div class="reel-side-btns">
+          <div class="reel-side-btn"><i data-lucide="heart" style="width:22px;height:22px;stroke-width:1.5"></i><span>12.4K</span></div>
+          <div class="reel-side-btn"><i data-lucide="bookmark" style="width:22px;height:22px;stroke-width:1.5"></i><span>Save</span></div>
+          <div class="reel-side-btn"><i data-lucide="share-2" style="width:22px;height:22px;stroke-width:1.5"></i><span>Share</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video controls -->
+  <div class="reel-controls">
+    <div class="ctrl-btn"><i data-lucide="skip-back" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="ctrl-btn" style="width:52px;height:52px;background:rgba(255,255,255,0.12)"><i data-lucide="rewind" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="ctrl-btn play"><i data-lucide="play" style="width:24px;height:24px;stroke-width:1.5;margin-left:3px"></i></div>
+    <div class="ctrl-btn" style="width:52px;height:52px;background:rgba(255,255,255,0.12)"><i data-lucide="fast-forward" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="ctrl-btn"><i data-lucide="skip-forward" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 18. PODCAST DETAIL                           -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-podcast-detail">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Podcast</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="share-2" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <div class="hdr-btn sz-40"><i data-lucide="bookmark" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding-bottom:24px">
+    <div class="podcast-hero">
+      <div class="podcast-cover" style="background:linear-gradient(135deg,#1a2340,#1a1330)">
+        <i data-lucide="headphones" style="color:#4F8CFF;width:72px;height:72px;stroke-width:1.2"></i>
+      </div>
+      <div>
+        <div class="podcast-title-lg">The Personal Finance Podcast</div>
+        <div class="podcast-host-lg">by Ankur Warikoo</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span class="badge badge-blue">New Episode</span>
+        <span class="badge badge-green">Ep. 42</span>
+      </div>
+    </div>
+
+    <div class="podcast-progress">
+      <div class="podcast-progress-fill"></div>
+    </div>
+    <div class="podcast-time-row">
+      <span class="podcast-time-lbl">12:24</span>
+      <span class="podcast-time-lbl">32:00</span>
+    </div>
+
+    <div class="podcast-controls">
+      <div class="pod-btn"><i data-lucide="shuffle" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+      <div class="pod-btn"><i data-lucide="skip-back" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+      <div class="pod-btn play"><i data-lucide="play" style="width:24px;height:24px;stroke-width:1.5;margin-left:3px"></i></div>
+      <div class="pod-btn"><i data-lucide="skip-forward" style="width:22px;height:22px;stroke-width:1.5"></i></div>
+      <div class="pod-btn"><i data-lucide="repeat" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    </div>
+
+    <div style="padding:0 var(--sp-page)">
+      <div style="font-size:var(--fs-section);font-weight:600;color:var(--text-pri);margin-bottom:10px">About this Episode</div>
+      <div style="font-size:var(--fs-body);color:var(--text-sec);line-height:1.7">In this episode, Ankur breaks down the most common money mistakes young Indians make and how to avoid them. From SIPs to emergency funds, this is required listening for anyone serious about their finances.</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">
+        <span class="chip selected">Personal Finance</span>
+        <span class="chip">Investing</span>
+        <span class="chip">Budgeting</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 19. ARTICLE DETAIL                           -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-article-detail">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Article</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40"><i data-lucide="share-2" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+      <div class="hdr-btn sz-40"><i data-lucide="bookmark" style="width:18px;height:18px;stroke-width:1.5"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding-bottom:32px">
+    <!-- Hero banner (no video!) -->
+    <div class="article-hero-banner" style="background:linear-gradient(135deg,#1a2340 0%,#1a1330 100%);margin-bottom:0">
+      <div style="text-align:center;padding:20px">
+        <div class="ic ic-blue ic-lg" style="margin:0 auto 16px;width:72px;height:72px;border-radius:22px">
+          <i data-lucide="trending-up" style="width:36px;height:36px;stroke-width:1.5"></i>
+        </div>
+        <div style="font-size:var(--fs-cap);color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.6px">Investing</div>
+      </div>
+    </div>
+
+    <div class="article-body" style="padding-top:20px">
+      <div class="article-category-tag">INVESTING</div>
+      <div class="article-title-lg">Why every 25-year-old should start a SIP today — compound interest explained</div>
+      <div class="article-meta-row">
+        <div class="article-meta-item"><i data-lucide="clock" style="width:13px;height:13px;stroke-width:1.5"></i>5 min read</div>
+        <div class="article-meta-item"><i data-lucide="eye" style="width:13px;height:13px;stroke-width:1.5"></i>3.4K reads</div>
+        <div class="article-meta-item"><i data-lucide="calendar" style="width:13px;height:13px;stroke-width:1.5"></i>Apr 12, 2025</div>
+      </div>
+      <div class="article-actions">
+        <div class="article-action-btn"><i data-lucide="share-2" style="width:14px;height:14px;stroke-width:1.5"></i>Share</div>
+        <div class="article-action-btn"><i data-lucide="bookmark" style="width:14px;height:14px;stroke-width:1.5"></i>Save</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="article-section-title">The Magic Number: ₹500</div>
+      <div class="article-p">Most people wait until they're "earning enough" to start investing. But the truth is, the best time to start is when you're young — not when you're rich. Here's why starting with just ₹500 a month makes a massive difference.</div>
+      <div class="article-p">Compound interest is often called the eighth wonder of the world. At 12% annual returns, ₹500/month becomes nearly <strong style="color:var(--text-pri)">₹5.9 Lakhs in 10 years</strong> — and over ₹1.76 Crore in 30 years.</div>
+
+      <!-- Key takeaways -->
+      <div class="article-key-card">
+        <div class="article-key-title">🎯 Key Takeaways</div>
+        <div class="article-key-item"><i data-lucide="check-circle" style="width:14px;height:14px;stroke-width:1.5;color:var(--success);flex-shrink:0;margin-top:1px"></i><span>Start a SIP even as low as ₹500/month — amount matters less than time</span></div>
+        <div class="article-key-item"><i data-lucide="check-circle" style="width:14px;height:14px;stroke-width:1.5;color:var(--success);flex-shrink:0;margin-top:1px"></i><span>Index funds are the simplest, lowest-cost choice for beginners</span></div>
+        <div class="article-key-item"><i data-lucide="check-circle" style="width:14px;height:14px;stroke-width:1.5;color:var(--success);flex-shrink:0;margin-top:1px"></i><span>Every year you delay costs you more than you think</span></div>
+        <div class="article-key-item"><i data-lucide="check-circle" style="width:14px;height:14px;stroke-width:1.5;color:var(--success);flex-shrink:0;margin-top:1px"></i><span>Automate your SIP so you never miss an instalment</span></div>
+      </div>
+
+      <div class="article-section-title">Why Delay Costs More</div>
+      <div style="margin-bottom:16px">
+        <div class="article-bullet"><div class="article-bullet-dot"></div><div class="article-bullet-text">Starting at 25 vs 30 with ₹1,000/month: you end up with <strong style="color:var(--text-pri)">₹3.5 Lakhs more</strong> by retirement</div></div>
+        <div class="article-bullet"><div class="article-bullet-dot"></div><div class="article-bullet-text">Missing just 12 SIP installments cuts your corpus by 8-12%</div></div>
+        <div class="article-bullet"><div class="article-bullet-dot"></div><div class="article-bullet-text">Pausing a SIP during market corrections is the biggest mistake investors make</div></div>
+      </div>
+
+      <!-- AI insight card inside article -->
+      <div class="card-accent" style="border-radius:var(--r-card);padding:16px;border:1px solid rgba(79,140,255,0.2);margin-bottom:20px">
+        <div class="ai-header" style="margin-bottom:8px">
+          <div class="ic ic-ai" style="width:30px;height:30px;border-radius:10px"><i data-lucide="sparkles" style="width:14px;height:14px;stroke-width:1.5;color:#fff"></i></div>
+          <div>
+            <div class="ai-name">Lattice AI Insight</div>
+            <div class="ai-role">Based on your profile</div>
+          </div>
+        </div>
+        <div class="ai-msg" style="font-size:13px">With your current income of ₹65,000, a ₹2,000/month SIP in a Nifty 50 index fund can grow to <strong style="color:var(--success)">₹3.7L in 10 years</strong>. Want me to set this up?</div>
+        <button class="btn-primary" style="margin-top:12px;padding:12px;font-size:13px" onclick="goTo('s-investments')">Explore SIP Options →</button>
+      </div>
+
+      <!-- Related Articles -->
+      <div class="article-section-title">Related Articles</div>
+      <div class="related-card" onclick="goTo('s-article-detail')">
+        <div class="ic ic-orange ic-sm"><i data-lucide="file-text" style="width:14px;height:14px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="related-title">New Tax Regime vs Old: Which saves you more?</div>
+          <div class="related-meta">Tax · 8 min read</div>
+        </div>
+        <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);flex-shrink:0"></i>
+      </div>
+      <div class="related-card" onclick="goTo('s-article-detail')">
+        <div class="ic ic-teal ic-sm"><i data-lucide="shield-check" style="width:14px;height:14px;stroke-width:1.5"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="related-title">How much term insurance do you actually need?</div>
+          <div class="related-meta">Insurance · 6 min read</div>
+        </div>
+        <i data-lucide="chevron-right" style="width:16px;height:16px;stroke-width:1.5;color:var(--text-sec);flex-shrink:0"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 20. PROFILE                                  -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-profile">
+  <div class="top-bar">
+    <div class="top-bar-title">Profile</div>
+    <div class="top-bar-actions">
+      <div class="hdr-btn sz-40" onclick="cycleTheme()"><i data-lucide="moon" style="width:18px;height:18px;stroke-width:1.5" id="profile-theme-icon"></i></div>
+      <div class="hdr-btn sz-44"><i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.5"></i><span class="notif-badge"></span></div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <div class="profile-hdr">
+      <div class="avatar-lg"><span id="profile-avatar-letter">A</span></div>
+      <div class="profile-name-text" id="profile-name-text">Arjun Mehta</div>
+      <div class="profile-email-text">arjun.mehta@gmail.com</div>
+      <div class="profile-type-chip">Working Professional</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="prof-stat">
+        <div class="prof-stat-val">₹2.3L</div>
+        <div class="prof-stat-label">Net Worth</div>
+      </div>
+      <div class="prof-stat">
+        <div class="prof-stat-val">70</div>
+        <div class="prof-stat-label">Score</div>
+      </div>
+      <div class="prof-stat">
+        <div class="prof-stat-val">7d</div>
+        <div class="prof-stat-label">Streak</div>
+      </div>
+    </div>
+
+    <div class="menu-section" style="margin-top:24px">
+      <div class="menu-section-title">Account</div>
+      <div class="menu-item" onclick="goTo('s-edit-profile')">
+        <div class="menu-item-icon"><i data-lucide="user" style="width:18px;height:18px;stroke-width:1.5;color:var(--accent)"></i></div>
+        <div class="menu-item-body">
+          <div class="menu-item-text">Edit Profile</div>
+          <div class="menu-item-sub">Name, email, photo</div>
+        </div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+      <div class="menu-item" onclick="goTo('s-settings')">
+        <div class="menu-item-icon"><i data-lucide="settings" style="width:18px;height:18px;stroke-width:1.5;color:var(--purple)"></i></div>
+        <div class="menu-item-body">
+          <div class="menu-item-text">Settings</div>
+          <div class="menu-item-sub">Notifications, privacy, security</div>
+        </div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+      <div class="menu-item" onclick="goTo('s-investments')">
+        <div class="menu-item-icon"><i data-lucide="trending-up" style="width:18px;height:18px;stroke-width:1.5;color:var(--success)"></i></div>
+        <div class="menu-item-body">
+          <div class="menu-item-text">My Investments</div>
+          <div class="menu-item-sub">SIPs, FDs, stocks</div>
+        </div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon"><i data-lucide="shield-check" style="width:18px;height:18px;stroke-width:1.5;color:var(--teal)"></i></div>
+        <div class="menu-item-body">
+          <div class="menu-item-text">Linked Accounts</div>
+          <div class="menu-item-sub">Banks, UPI, cards</div>
+        </div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+    </div>
+
+    <div class="menu-section" style="margin-top:20px">
+      <div class="menu-section-title">Support</div>
+      <div class="menu-item">
+        <div class="menu-item-icon"><i data-lucide="help-circle" style="width:18px;height:18px;stroke-width:1.5;color:var(--warning)"></i></div>
+        <div class="menu-item-body"><div class="menu-item-text">Help &amp; FAQ</div></div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon"><i data-lucide="star" style="width:18px;height:18px;stroke-width:1.5;color:var(--warning)"></i></div>
+        <div class="menu-item-body"><div class="menu-item-text">Rate Lattice</div></div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+      <div class="menu-item" onclick="goTo('s-welcome')" style="border-bottom:none">
+        <div class="menu-item-icon"><i data-lucide="log-out" style="width:18px;height:18px;stroke-width:1.5;color:var(--danger)"></i></div>
+        <div class="menu-item-body"><div class="menu-item-text" style="color:var(--danger)">Sign Out</div></div>
+        <i data-lucide="chevron-right" class="menu-item-end" style="width:18px;height:18px;stroke-width:1.5"></i>
+      </div>
+    </div>
+
+    <div style="padding:20px var(--sp-page);text-align:center">
+      <div style="font-size:var(--fs-cap);color:var(--text-sec)">Lattice v2.0 · Made with ❤ in India</div>
+    </div>
+    <div class="pb-nav"></div>
+  </div>
+
+  <div class="bottom-nav" id="nav-profile">
+    <div class="nav-item" onclick="setNav('nav-profile',0);goTo('s-dashboard')"><i data-lucide="home" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Home</span></div>
+    <div class="nav-item" onclick="setNav('nav-profile',1);goTo('s-expense-breakdown')"><i data-lucide="wallet" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Expenses</span></div>
+    <div class="nav-item" onclick="setNav('nav-profile',2);goTo('s-ai-coach')"><i data-lucide="sparkles" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">AI Coach</span></div>
+    <div class="nav-item" onclick="setNav('nav-profile',3);goTo('s-learn')"><i data-lucide="play-circle" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Learn</span></div>
+    <div class="nav-item active" onclick="setNav('nav-profile',4)"><i data-lucide="user" class="nav-icon" style="width:22px;height:22px;stroke-width:1.5"></i><span class="nav-label">Profile</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 21. EDIT PROFILE                             -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-edit-profile">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Edit Profile</div>
+    <div class="top-bar-actions">
+      <span style="font-size:var(--fs-body);font-weight:600;color:var(--accent);cursor:pointer;padding:8px" onclick="goBack()">Save</span>
+    </div>
+  </div>
+
+  <div class="scroll-content" style="padding:0 var(--sp-page) 32px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0 28px">
+      <div class="avatar-lg"><span>A</span></div>
+      <div style="font-size:13px;color:var(--accent);font-weight:500;cursor:pointer">Change Photo</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="input-group">
+        <div class="input-label">Full Name</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="user" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="text" value="Arjun Mehta"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Email</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="mail" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="email" value="arjun.mehta@gmail.com"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Phone</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="smartphone" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="tel" value="+91 98765 43210"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">User Type</div>
+        <div class="chip-row">
+          <div class="chip selected">Working Pro</div>
+          <div class="chip" onclick="filterChip(this)">Fresher</div>
+          <div class="chip" onclick="filterChip(this)">Student</div>
+          <div class="chip" onclick="filterChip(this)">Freelancer</div>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Monthly Income</div>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="indian-rupee" style="width:18px;height:18px;stroke-width:1.5"></i></span>
+          <input type="number" value="65000"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goBack()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 22. SETTINGS                                 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s-settings">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goBack()"><i data-lucide="chevron-left" style="width:20px;height:20px;stroke-width:1.5"></i></div>
+    <div class="top-bar-title">Settings</div>
+  </div>
+
+  <div class="scroll-content" style="padding-top:8px;padding-bottom:32px">
+    <div class="settings-group">
+      <div class="settings-group-title">Appearance</div>
+      <div class="settings-item" onclick="cycleTheme()">
+        <i data-lucide="moon" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i>
+        <div class="settings-label">Theme</div>
+        <div class="settings-val" id="theme-label-settings">Dark</div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">Notifications</div>
+      <div class="settings-item"><i data-lucide="bell" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Push Notifications</div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-item"><i data-lucide="trending-up" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Weekly Insights</div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-item"><i data-lucide="alert-triangle" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Budget Alerts</div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-item"><i data-lucide="sparkles" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">AI Coach Tips</div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">Privacy &amp; Security</div>
+      <div class="settings-item"><i data-lucide="lock" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">App Lock</div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-item"><i data-lucide="fingerprint" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Biometric Login</div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-item"><i data-lucide="eye-off" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Hide Balance</div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">Preferences</div>
+      <div class="settings-item"><i data-lucide="globe" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Currency</div><div class="settings-val">INR ₹</div></div>
+      <div class="settings-item"><i data-lucide="calendar" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Salary Date</div><div class="settings-val">1st of month</div></div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">Data</div>
+      <div class="settings-item"><i data-lucide="download" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5"></i><div class="settings-label">Export Data</div><div class="settings-val" style="color:var(--accent)">CSV</div></div>
+      <div class="settings-item"><i data-lucide="trash-2" class="settings-icon" style="width:18px;height:18px;stroke-width:1.5;color:var(--danger)"></i><div class="settings-label" style="color:var(--danger)">Delete Account</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app-wrapper -->
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+/* ── NAVIGATION ── */
+const stack = [];
+let currentScreen = 's-splash';
+
+function goTo(id) {
+  if (id === currentScreen) return;
+  stack.push(currentScreen);
+  showScreen(id);
+  currentScreen = id;
+}
+function goBack() {
+  if (!stack.length) return;
+  const prev = stack.pop();
+  showScreen(prev);
+  currentScreen = prev;
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active','animate-in');
+  });
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('active');
+  requestAnimationFrame(() => el.classList.add('animate-in'));
+  // Reset scrollable areas
+  el.scrollTop = 0;
+  const sc = el.querySelector('.scroll-content');
+  if (sc) sc.scrollTop = 0;
+  const ca = el.querySelector('.chat-area');
+  if (ca) { ca.scrollTop = ca.scrollHeight; }
+  lucide.createIcons();
+  updateThemeIcons();
+}
+
+/* ── THEME ── */
+const THEMES = ['dark','light'];
+let themeIdx = 0;
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('lattice-theme', theme);
+  updateThemeIcons();
+  const lbl = document.getElementById('theme-label-settings');
+  if (lbl) lbl.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+}
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  applyTheme(THEMES[themeIdx]);
+}
+function updateThemeIcons() {
+  const theme = document.documentElement.getAttribute('data-theme');
+  const iconName = theme === 'dark' ? 'moon' : 'sun';
+  ['theme-icon','coach-theme-icon','learn-theme-icon','profile-theme-icon'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.setAttribute('data-lucide', iconName); }
+  });
+  lucide.createIcons();
+}
+// Restore theme
+(function() {
+  const saved = localStorage.getItem('lattice-theme');
+  if (saved) {
+    themeIdx = THEMES.indexOf(saved);
+    if (themeIdx < 0) themeIdx = 0;
+    applyTheme(THEMES[themeIdx]);
+  }
+})();
+
+/* ── USER NAME ── */
+let userName = '';
+function handleLoginContinue() {
+  const inp = document.getElementById('user-name-input');
+  if (inp) {
+    userName = inp.value.trim();
+    if (userName) {
+      // Update dashboard greeting & avatar
+      const dn = document.getElementById('dash-name');
+      if (dn) dn.textContent = userName.split(' ')[0];
+      const dal = document.getElementById('dash-avatar-letter');
+      if (dal) dal.textContent = userName.charAt(0).toUpperCase();
+      const pal = document.getElementById('profile-avatar-letter');
+      if (pal) pal.textContent = userName.charAt(0).toUpperCase();
+      const pnt = document.getElementById('profile-name-text');
+      if (pnt) pnt.textContent = userName;
+      const cnt = document.getElementById('coach-name-title');
+      if (cnt) cnt.textContent = `Hi ${userName.split(' ')[0]}, I'm Lattice AI`;
+    }
+  }
+  goTo('s-user-type');
+}
+
+/* ── SELECTION HELPERS ── */
+function selectSingle(el, group) {
+  el.closest('.onboard-body, .scroll-content, .login-top')
+    ?.querySelectorAll('.option-card, .option-row')
+    .forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Show check icon for option-row if present
+  el.querySelectorAll('.challenge-check').forEach(ic => ic.style.opacity = '1');
+}
+
+function filterChip(el) {
+  el.closest('.chip-row')?.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ── MULTI-SELECT challenge check icons ── */
+document.addEventListener('click', function(e) {
+  const row = e.target.closest('.option-row');
+  if (!row) return;
+  const check = row.querySelector('.challenge-check');
+  if (check) {
+    check.style.opacity = row.classList.contains('selected') ? '1' : '0';
+  }
+});
+
+/* ── LEARN TABS ── */
+function switchLearnTab(tab) {
+  ['reels','pods','articles'].forEach(t => {
+    const panel = document.getElementById('tab-'+t);
+    const btn   = document.getElementById('lt-'+t);
+    if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+    if (btn)   btn.classList.toggle('active', t === tab);
+  });
+}
+
+/* ── BOTTOM NAV ── */
+function setNav(navId, idx) {
+  const nav = document.getElementById(navId);
+  if (!nav) return;
+  nav.querySelectorAll('.nav-item').forEach((item, i) => {
+    item.classList.toggle('active', i === idx);
+  });
+}
+
+/* ── AI CHAT ── */
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const msgs = document.getElementById('chat-msgs');
+  if (!msgs) return;
+
+  // User bubble
+  const ub = document.createElement('div');
+  ub.className = 'bubble user';
+  ub.innerHTML = `<div class="bubble-text">${escHtml(val)}</div><div class="bubble-time">Now</div>`;
+  msgs.appendChild(ub);
+  inp.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'bubble ai';
+  typing.innerHTML = `
+    <div class="bubble-av"><i data-lucide="sparkles" style="color:#fff;width:13px;height:13px;stroke-width:1.5"></i></div>
+    <div class="bubble-body">
+      <div class="bubble-text">
+        <div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+      </div>
+    </div>`;
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  lucide.createIcons();
+
+  setTimeout(() => {
+    msgs.removeChild(typing);
+    const ab = document.createElement('div');
+    ab.className = 'bubble ai';
+    ab.innerHTML = `
+      <div class="bubble-av"><i data-lucide="sparkles" style="color:#fff;width:13px;height:13px;stroke-width:1.5"></i></div>
+      <div class="bubble-body">
+        <div class="bubble-text">Great question! Let me analyse your financial data and come back with a personalised answer. 🤖</div>
+        <div class="bubble-time">Now</div>
+      </div>`;
+    msgs.appendChild(ab);
+    msgs.scrollTop = msgs.scrollHeight;
+    lucide.createIcons();
+  }, 1400);
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Enter key sends
+document.getElementById('chat-inp')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+});
+
+/* ── SPLASH ADVANCE ── */
+setTimeout(() => {
+  goTo('s-welcome');
+  const dots = document.querySelectorAll('.sdot');
+  let d = 1;
+  const iv = setInterval(() => {
+    dots.forEach(x => x.classList.remove('active'));
+    if (d < dots.length) dots[d].classList.add('active');
+    d++;
+    if (d > dots.length) clearInterval(iv);
+  }, 350);
+}, 2000);
+
+/* ── INITIAL ICONS ── */
+lucide.createIcons();
+updateThemeIcons();
+</script>
+</body>
+</html>
